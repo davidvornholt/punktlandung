@@ -34,6 +34,20 @@ import {
 const stepClass =
   'grid desk:h-[2.4375rem] h-11 desk:w-[2.375rem] w-11 place-items-center transition-colors duration-100 ease-standard hover:bg-sheet disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-transparent';
 
+/*
+ * Where the column is too narrow for the buttons beside the figure, as on a
+ * small phone with large text, the figure takes a row of its own above them.
+ * The width is in rem, so it follows the text size.
+ */
+const narrowStepper = '@max-[10.5rem]:flex-wrap';
+const narrowFigure =
+  '@max-[10.5rem]:order-first @max-[10.5rem]:min-h-11 @max-[10.5rem]:basis-full @max-[10.5rem]:border-x-0 @max-[10.5rem]:border-b';
+const narrowStep = '@max-[10.5rem]:flex-1';
+
+/** The words of a button, which may wrap and break where the button is narrower than they are. */
+const wrappingWords =
+  'wrap-break-word min-w-0 hyphens-auto whitespace-normal text-center';
+
 /** How many times the Note counts. Rarely anything but once, so it steps instead of asking for a figure. */
 const GewichtStepper = ({
   gewicht,
@@ -44,10 +58,12 @@ const GewichtStepper = ({
 }) => (
   <fieldset className="min-w-0">
     <legend className="mb-1.5 text-ink-soft text-sm">Gewicht</legend>
-    <div className="inline-flex items-stretch border-[1.5px] border-ink bg-paper">
+    <div
+      className={`inline-flex items-stretch border-[1.5px] border-ink bg-paper ${narrowStepper}`}
+    >
       <button
         aria-label="Gewicht verringern"
-        className={stepClass}
+        className={`${stepClass} ${narrowStep}`}
         disabled={gewicht <= notenLimits.gewichtungStep}
         onClick={() => onChange(stepGewicht(gewicht, -1))}
         type="button"
@@ -58,12 +74,14 @@ const GewichtStepper = ({
           strokeWidth={iconStroke}
         />
       </button>
-      <output className="grid min-w-[4.75rem] place-items-center border-line border-x px-2 text-[0.90625rem]">
+      <output
+        className={`grid min-w-[4.75rem] place-items-center border-line border-x px-2 text-[0.90625rem] ${narrowFigure}`}
+      >
         {gewichtText(gewicht)}
       </output>
       <button
         aria-label="Gewicht erhöhen"
-        className={stepClass}
+        className={`${stepClass} ${narrowStep} @max-[10.5rem]:border-line @max-[10.5rem]:border-l`}
         disabled={gewicht >= notenLimits.maxGewichtung}
         onClick={() => onChange(stepGewicht(gewicht, 1))}
         type="button"
@@ -175,6 +193,7 @@ export const NoteEntryForm = ({
         options={kindOptions}
         showLegend={true}
         value={draft.kind}
+        wraps={true}
       />
       {hint === null ? null : <p className={`${hintClass} mt-1.5`}>{hint}</p>}
       <DateField
@@ -197,7 +216,7 @@ export const NoteEntryForm = ({
           />
           Gewicht und Notiz
         </summary>
-        <div className="grid desk:grid-cols-[auto_minmax(0,1fr)] gap-x-3.5 gap-y-3 pt-1.5">
+        <div className="@container grid desk:grid-cols-[auto_minmax(0,1fr)] gap-x-3.5 gap-y-3 pt-1.5">
           <GewichtStepper
             gewicht={draft.gewicht}
             onChange={(gewicht) => onChange({ ...draft, gewicht })}
@@ -222,9 +241,13 @@ export const NoteEntryForm = ({
        * always, and most Noten need nothing below the Leistungsart. So its two
        * buttons stay in sight for as long as the sheet runs on underneath. On
        * a phone they stop above the tab bar, and the room below them is where
-       * the page fades out into it.
+       * the page fades out into it. On a screen less than 15rem wide or 20.5rem
+       * high, as a small phone with large text is, the buttons take several
+       * lines each and the pinned bars would leave no room for the sheet, so
+       * there they stay at its end. Media queries measure rem in the text size
+       * the reader has set.
        */}
-      <div className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] desk:bottom-0 z-10 -mx-3.5 desk:-mx-5 mt-4 flex flex-wrap gap-2 border-line-soft border-t bg-sheet desk:px-5 px-3.5 desk:pt-3.5 pt-3 desk:pb-4 pb-5">
+      <div className="bottom-[calc(4.75rem+env(safe-area-inset-bottom))] desk:bottom-0 z-10 -mx-3.5 desk:-mx-5 mt-4 flex flex-wrap gap-2 border-line-soft border-t bg-sheet desk:px-5 px-3.5 desk:pt-3.5 pt-3 desk:pb-4 pb-5 [@media(width>=15rem)_and_(height>=20.5rem)]:sticky">
         {/* Why a save failed is said where the button is that was pressed, so it is in sight wherever the sheet has been scrolled to. */}
         {error === null ? null : (
           <p className={`${errorBoxClass} mb-1 basis-full`} role="alert">
@@ -234,14 +257,21 @@ export const NoteEntryForm = ({
         <button
           aria-busy={pending}
           aria-disabled={blocked}
-          // Fills the row on a phone, but not on a tablet held upright, where that would be most of the page.
-          className={`${primaryButtonClass} max-w-96 desk:flex-none flex-1`}
+          /*
+           * Fills the row on a phone, but not on a tablet held upright, where
+           * that would be most of the page. Where its words don't fit on one
+           * line beside the other button, that one goes to the next row; only
+           * a line wider than the row breaks.
+           */
+          className={`${primaryButtonClass} min-w-0 max-w-96 desk:flex-none flex-auto`}
           type="submit"
         >
-          {submitLabel(entryMode(leistung), draft, pending)}
+          <span className={wrappingWords}>
+            {submitLabel(entryMode(leistung), draft, pending)}
+          </span>
         </button>
         <button
-          className={secondaryButtonClass}
+          className={`${secondaryButtonClass} min-w-0`}
           /*
            * Cancelling only closes the form; it would not stop a change that
            * is already on its way. If the button stayed usable, the change
@@ -251,7 +281,7 @@ export const NoteEntryForm = ({
           onClick={onCancel}
           type="button"
         >
-          Abbrechen
+          <span className={wrappingWords}>Abbrechen</span>
         </button>
       </div>
     </form>

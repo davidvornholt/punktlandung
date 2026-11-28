@@ -1,7 +1,16 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  Outlet,
+  RouterProvider,
+} from '@tanstack/react-router';
 import { useMemo, useRef, useState } from 'react';
 
 import { standardgewichtung } from '#/shared/noten/fach-gewichtung.ts';
+import { ShellFrame, type ShellSignOut } from '#/shared/ui/shell-frame.tsx';
 import type { Leistung } from '../services/noten-service.ts';
 import { PlainLeistungLink } from './noten-links.story-fixtures.tsx';
 import { NotenList } from './noten-list.tsx';
@@ -130,8 +139,8 @@ const useOperations = (): NotenOperations => {
 
 const noSearch: NotenListSearch = {};
 
-/** Die Notenliste, wenn ein Fach voll ist und zwei andere fast leer sind. */
-export const Voll = () => {
+/** Die Liste mit erfundenen Daten, ohne das, was sie auf der Seite umgibt. */
+const VollList = () => {
   const [search, setSearch] = useState(noSearch);
   const operations = useOperations();
   const [queryClient] = useState(
@@ -145,17 +154,56 @@ export const Voll = () => {
   );
   return (
     <QueryClientProvider client={queryClient}>
-      <main className="mx-auto max-w-[75rem] p-4 desk:px-6">
-        <NotenList
-          faecher={faecher}
-          halbjahr={halbjahr}
-          link={PlainLeistungLink}
-          onSearch={setSearch}
-          operations={operations}
-          search={search}
-          today={today}
-        />
-      </main>
+      <NotenList
+        faecher={faecher}
+        halbjahr={halbjahr}
+        link={PlainLeistungLink}
+        onSearch={setSearch}
+        operations={operations}
+        search={search}
+        today={today}
+      />
     </QueryClientProvider>
   );
+};
+
+/** Die Notenliste, wenn ein Fach voll ist und zwei andere fast leer sind. */
+export const Voll = () => (
+  <main className="mx-auto max-w-[75rem] p-4 desk:px-6">
+    <VollList />
+  </main>
+);
+
+const signOut: ShellSignOut = {
+  failed: false,
+  pending: false,
+  run: () => undefined,
+};
+
+/**
+ * Dieselbe Liste in dem Rahmen, den sie in der App hat: mit der Leiste oben
+ * und auf einem Telefon der unten, die beide stehen bleiben, wenn die Seite
+ * rollt.
+ */
+export const VollImRahmen = () => {
+  const [router] = useState(() => {
+    const rootRoute = createRootRoute({
+      component: () => (
+        <ShellFrame signOut={signOut}>
+          <Outlet />
+        </ShellFrame>
+      ),
+    });
+    return createRouter({
+      history: createMemoryHistory({ initialEntries: ['/noten'] }),
+      routeTree: rootRoute.addChildren([
+        createRoute({
+          component: VollList,
+          getParentRoute: () => rootRoute,
+          path: '/noten',
+        }),
+      ]),
+    });
+  });
+  return <RouterProvider router={router} />;
 };
