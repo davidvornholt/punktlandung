@@ -135,19 +135,25 @@ const Calendar = ({
     // biome-ignore lint/a11y/noNoninteractiveElementInteractions: The dialog listens for Escape and the arrow keys on behalf of the buttons inside it, which are what takes focus.
     <div
       aria-label="Datum wählen"
-      className="absolute top-full left-0 z-20 mt-1.5 desk:w-[300px] w-full animate-eases-in border-[1.5px] border-ink bg-sheet px-2.5 pt-2 pb-2.5"
+      className="@container absolute top-full left-0 z-20 mt-1.5 desk:w-[300px] w-full animate-eases-in border-[1.5px] border-ink bg-sheet px-2.5 pt-2 pb-2.5"
       onKeyDown={onKeyDown}
       ref={dialogRef}
       role="dialog"
     >
-      <div className="mb-1 flex items-center justify-between">
+      {/* Where the month's name leaves no room for the buttons beside it, as with large text on a small phone, it takes a row of its own above them. */}
+      <div className="mb-1 flex @max-[14rem]:flex-wrap items-center justify-between">
         <IconButton
           disabled={dayAfter(month, -1) === null}
           icon={ChevronLeft}
           label="Vorheriger Monat"
           onClick={() => turn(-1)}
         />
-        <strong aria-live="polite">{shown.title}</strong>
+        <strong
+          aria-live="polite"
+          className="@max-[14rem]:order-first @max-[14rem]:basis-full @max-[14rem]:text-center"
+        >
+          {shown.title}
+        </strong>
         <IconButton
           disabled={dayAfter(month, 1) === null}
           icon={ChevronRight}

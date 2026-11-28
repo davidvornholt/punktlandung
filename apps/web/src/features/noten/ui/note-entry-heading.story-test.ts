@@ -7,6 +7,8 @@ import {
 } from './text-size.story-fixtures.ts';
 
 const phone = { width: 320, height: 640 };
+/** Text a quarter larger than normal. */
+const largerTextSize = 20;
 const story = 'features/noten/ui/noten-list-voll/Voll';
 const newNote = /Neue Note in/u;
 const faecher = [
@@ -61,12 +63,12 @@ it('keep the link on screen where it shares a row with a long Fach name', async 
   page,
 }) => {
   const width = 400;
+  await setTextSize(page, largerTextSize);
   await page.setViewportSize({ width, height: 800 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const component = await mount(
     'features/noten/ui/noten-bench/NeuMitLangemNamen',
   );
-  await page.addStyleTag({ content: 'html {font-size:20px}' });
   const heading = component.getByRole('heading', { name: newNote });
   await expect(heading).toBeVisible();
   // The fallback font is narrower, so it would fit where the real one doesn't.

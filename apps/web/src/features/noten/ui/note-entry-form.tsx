@@ -241,12 +241,13 @@ export const NoteEntryForm = ({
        * always, and most Noten need nothing below the Leistungsart. So its two
        * buttons stay in sight for as long as the sheet runs on underneath. On
        * a phone they stop above the tab bar, and the room below them is where
-       * the page fades out into it. On a screen less than 20.5rem high, as a
-       * small phone with large text is, the pinned bars would leave no room
-       * for the sheet, so there the buttons stay at its end. Media queries
-       * measure rem in the text size the reader has set.
+       * the page fades out into it. On a screen less than 15rem wide or 20.5rem
+       * high, as a small phone with large text is, the buttons take several
+       * lines each and the pinned bars would leave no room for the sheet, so
+       * there they stay at its end. Media queries measure rem in the text size
+       * the reader has set.
        */}
-      <div className="bottom-[calc(4.75rem+env(safe-area-inset-bottom))] desk:bottom-0 z-10 -mx-3.5 desk:-mx-5 mt-4 flex flex-wrap gap-2 border-line-soft border-t bg-sheet desk:px-5 px-3.5 desk:pt-3.5 pt-3 desk:pb-4 pb-5 [@media(height>=20.5rem)]:sticky">
+      <div className="bottom-[calc(4.75rem+env(safe-area-inset-bottom))] desk:bottom-0 z-10 -mx-3.5 desk:-mx-5 mt-4 flex flex-wrap gap-2 border-line-soft border-t bg-sheet desk:px-5 px-3.5 desk:pt-3.5 pt-3 desk:pb-4 pb-5 [@media(width>=15rem)_and_(height>=20.5rem)]:sticky">
         {/* Why a save failed is said where the button is that was pressed, so it is in sight wherever the sheet has been scrolled to. */}
         {error === null ? null : (
           <p className={`${errorBoxClass} mb-1 basis-full`} role="alert">
@@ -265,7 +266,6 @@ export const NoteEntryForm = ({
           className={`${primaryButtonClass} min-w-0 max-w-96 desk:flex-none flex-auto`}
           type="submit"
         >
-          {/* With large text on a small phone the words take more lines, and a word wider than the sheet breaks, rather than running off it. */}
           <span className={wrappingWords}>
             {submitLabel(entryMode(leistung), draft, pending)}
           </span>

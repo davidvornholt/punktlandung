@@ -10,7 +10,12 @@ import {
 type Locator = playwright.Locator;
 type Page = playwright.Page;
 
-const phone = { width: 320, height: 568 };
+/** The small phone of #193, and a taller one on which the buttons were pinned again. */
+const phones = [
+  { width: 320, height: 568 },
+  { width: 320, height: 667 },
+] as const;
+const [phone] = phones;
 /** Boxes are measured to fractions of a pixel. */
 const subpixel = 0.5;
 const datum = /^Datum/u;
@@ -33,8 +38,12 @@ const openNewNote = async (
   return entryForm(component);
 };
 
-const onPhone = async (page: Page, theme: 'dark' | 'light') => {
-  await page.setViewportSize(phone);
+const onPhone = async (
+  page: Page,
+  theme: 'dark' | 'light',
+  size: { readonly width: number; readonly height: number } = phone,
+) => {
+  await page.setViewportSize(size);
   await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
 };
 
@@ -53,13 +62,17 @@ const controls = (form: Locator): ReadonlyArray<Locator> => [
   form.getByRole('button', { name: 'Abbrechen' }),
 ];
 
-for (const theme of ['light', 'dark'] as const) {
-  it(`reach every field of a new Note on a small phone with twice the text size in ${theme}`, async ({
+const themes = ['light', 'dark'] as const;
+
+for (const [theme, size] of themes.flatMap((scheme) =>
+  phones.map((screen) => [scheme, screen] as const),
+)) {
+  it(`reach every field of a new Note on a ${size.width} × ${size.height} phone with twice the text size in ${theme}`, async ({
     mount,
     page,
   }) => {
     await setTextSize(page, doubleTextSize);
-    await onPhone(page, theme);
+    await onPhone(page, theme, size);
     const form = await openNewNote(page, mount(story), 'kunst');
     // Opened directly, because its summary is one of the controls under test.
     await form.locator('details').evaluate((details) => {
@@ -73,7 +86,7 @@ for (const theme of ['light', 'dark'] as const) {
       .boundingBox();
     const below = await page.locator('[data-part="tab-bar"]').boundingBox();
     const top = (above?.y ?? 0) + (above?.height ?? 0);
-    const bottom = below?.y ?? phone.height;
+    const bottom = below?.y ?? size.height;
     const handles = await Promise.all(
       controls(form).map((control) => control.elementHandle()),
     );
@@ -158,6 +171,35 @@ for (const theme of ['light', 'dark'] as const) {
       (box?.y ?? 0) + (box?.height ?? 0) / 2,
     );
     await expect(sonstige).toBeChecked();
+  });
+}
+
+for (const theme of themes) {
+  it(`turn the calendar of a new Note to the next month on a small phone with twice the text size in ${theme}`, async ({
+    mount,
+    page,
+  }) => {
+    await setTextSize(page, doubleTextSize);
+    await onPhone(page, theme);
+    const form = await openNewNote(page, mount(story), 'kunst');
+    await form.getByRole('button', { name: datum }).click();
+    const calendar = form.getByRole('dialog', { name: 'Datum wählen' });
+    // Taps in the middle of a button, as a finger does, wherever the page has scrolled to.
+    const tap = async (control: Locator) => {
+      await control.scrollIntoViewIfNeeded();
+      // Sideways the page stays where it starts.
+      await page.evaluate(() => scrollTo({ behavior: 'instant', left: 0 }));
+      const box = await control.boundingBox();
+      const x = (box?.x ?? 0) + (box?.width ?? 0) / 2;
+      expect(x, 'within the screen').toBeLessThan(phone.width);
+      await page.mouse.click(x, (box?.y ?? 0) + (box?.height ?? 0) / 2);
+    };
+    await tap(calendar.getByRole('button', { name: 'Nächster Monat' }));
+    await expect(calendar.getByText('Dezember 2026')).toBeVisible();
+    await tap(calendar.locator('[data-date="2026-12-03"]'));
+    await expect(form.getByRole('button', { name: datum })).toContainText(
+      '03.12.',
+    );
   });
 }
 
