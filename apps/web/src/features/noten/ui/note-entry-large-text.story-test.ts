@@ -205,6 +205,8 @@ for (const theme of themes) {
 
 /** The size of a day in the calendar at the normal text size, which large text never makes smaller. */
 const normalDayPixels = 14.5;
+/** A new Note is dated the story's today, 26.11.2026, so its calendar opens on November. */
+const daysInNovember = 30;
 
 for (const theme of themes) {
   it(`read and tap every day of the calendar on a small phone with twice the text size in ${theme}`, async ({
@@ -218,31 +220,31 @@ for (const theme of themes) {
     const calendar = form.getByRole('dialog', { name: 'Datum wählen' });
     await calendar.scrollIntoViewIfNeeded();
     await page.evaluate(() => scrollTo({ behavior: 'instant', left: 0 }));
-    // Each day and weekday with the box it has, the box its words take, and what a tap in its middle reaches.
-    const cells = await calendar.evaluate((dialog) =>
-      [...dialog.querySelectorAll('[data-date], span[aria-hidden="true"]')].map(
-        (cell) => {
-          const box = cell.getBoundingClientRect();
-          const words = document.createRange();
-          words.selectNodeContents(cell);
-          const text = words.getBoundingClientRect();
-          const hit = document.elementFromPoint(
-            box.left + box.width / 2,
-            box.top + box.height / 2,
-          );
-          return {
-            name: cell.textContent ?? '',
-            day: cell.matches('[data-date]'),
-            box: { left: box.left, right: box.right },
-            text: { left: text.left, right: text.right },
-            pixels: Number.parseFloat(getComputedStyle(cell).fontSize),
-            reached: hit !== null && (hit === cell || cell.contains(hit)),
-          };
-        },
-      ),
-    );
-    expect(cells.filter((cell) => cell.day)).toHaveLength(30);
-    for (const cell of cells) {
+    // Each day or weekday with the box it has, the box its words take, and what a tap in its middle reaches.
+    const measure = (cells: ReadonlyArray<Element>) =>
+      cells.map((cell) => {
+        const box = cell.getBoundingClientRect();
+        const words = document.createRange();
+        words.selectNodeContents(cell);
+        const text = words.getBoundingClientRect();
+        const hit = document.elementFromPoint(
+          box.left + box.width / 2,
+          box.top + box.height / 2,
+        );
+        return {
+          name: cell.textContent ?? '',
+          box: { left: box.left, right: box.right },
+          text: { left: text.left, right: text.right },
+          pixels: Number.parseFloat(getComputedStyle(cell).fontSize),
+          reached: hit !== null && (hit === cell || cell.contains(hit)),
+        };
+      });
+    const days = await calendar.locator('[data-date]').evaluateAll(measure);
+    const weekdays = await calendar
+      .locator('span[aria-hidden="true"]')
+      .evaluateAll(measure);
+    expect(days).toHaveLength(daysInNovember);
+    for (const cell of [...days, ...weekdays]) {
       // Its words stay inside its own column, so they don't run into the next.
       expect
         .soft(cell.text.left, `${cell.name} left`)
@@ -253,12 +255,12 @@ for (const theme of themes) {
       expect
         .soft(cell.box.right, `${cell.name} on the screen`)
         .toBeLessThanOrEqual(phone.width);
-      if (cell.day) {
-        expect
-          .soft(cell.pixels, `${cell.name} size`)
-          .toBeGreaterThan(normalDayPixels);
-        expect.soft(cell.reached, `${cell.name} reached`).toBe(true);
-      }
+    }
+    for (const day of days) {
+      expect
+        .soft(day.pixels, `${day.name} size`)
+        .toBeGreaterThan(normalDayPixels);
+      expect.soft(day.reached, `${day.name} reached`).toBe(true);
     }
     await calendar.locator('[data-date="2026-11-12"]').click();
     await expect(form.getByRole('button', { name: datum })).toContainText(
