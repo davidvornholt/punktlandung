@@ -29,8 +29,7 @@ import type { HeroDotInfo } from './hero-model.ts';
  * The figure's circles, which nobody sees, are put at the dots' places once
  * the dots have come to rest, so that pointing at one finds the Note drawn
  * there. Putting a circle at a new place makes the browser work out its
- * style again, about 30 µs on a slow phone, so a frame puts at most
- * `perFrame` circles.
+ * style again, so a frame puts at most `perFrame` circles.
  */
 
 const sync = {

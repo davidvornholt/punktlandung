@@ -11,7 +11,6 @@ import type { SeenDot } from './hero-dots-model.ts';
 const ringInset = 0.75;
 /** Room around the figure that a dot near its edge, or a leaning bar, may reach into. */
 const margin = 32;
-/** Degrees in half a turn, which is π in radians. */
 const halfTurn = 180;
 /** Below this, a dot is seen through: its fill stops where its line begins, as an SVG circle with opacity is drawn. */
 const opaque = 0.999;
