@@ -200,6 +200,33 @@ const settleAll = (
   });
 };
 
+/**
+ * How far the settled dots must move sideways, all together, so that their
+ * area as drawn balances where the fulcrum stands: at the Noten's centre by
+ * mass. A pile grows to both sides only as room allows, and a tie goes to the
+ * left, so without this the piles would lean a little to one side.
+ */
+const balancingShift = (
+  notes: ReadonlyArray<HeroNote>,
+  settled: ReadonlyArray<Settling>,
+  pitch: number,
+): number => {
+  let mass = 0;
+  let moment = 0;
+  let area = 0;
+  let drawn = 0;
+  for (const [index, dot] of settled.entries()) {
+    const note = notes[index];
+    if (note !== undefined) {
+      mass += note.mass;
+      moment += note.mass * unitOf(note.punkte) * pitch;
+      area += dot.r ** 2;
+      drawn += dot.r ** 2 * dot.x;
+    }
+  }
+  return mass <= 0 || area <= 0 ? 0 : moment / mass - drawn / area;
+};
+
 /** How high the highest pile reaches above the bar. */
 const pileHeight = (dots: ReadonlyArray<Settling>): number =>
   dots.reduce((height, dot) => Math.max(height, dot.r - dot.y), 0);
@@ -251,6 +278,7 @@ export const heroLayout = (
     full *= Math.sqrt(maxPile / pileHeight(settled)) * limits.shrinkMargin;
     settled = settleAll(notes, pitch, radiusBy(full, heaviest));
   }
+  const shift = balancingShift(notes, settled, pitch);
   const beam = phone ? limits.phoneBeam : limits.beam;
   const beamY =
     fixedBeamY ?? Math.ceil(Math.max(pileHeight(settled), full * 2) + headroom);
@@ -262,7 +290,7 @@ export const heroLayout = (
     beam,
     beamY,
     dots: settled.map((dot) => ({
-      x: tenths(dot.x),
+      x: tenths(dot.x + shift),
       y: tenths(dot.y + beamY),
       r: tenths(dot.r),
     })),
