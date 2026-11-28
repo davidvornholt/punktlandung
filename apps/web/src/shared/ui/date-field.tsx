@@ -20,8 +20,8 @@ import { isIsoDateInRange } from '../date/date-range.ts';
 import {
   addDays,
   formatLongDate,
-  formatWeekdayFullDate,
   relativeDateText,
+  weekdayFullDateParts,
 } from '../date/date-text.ts';
 import { buttonClass } from './form-classes.ts';
 import { iconSize, iconStroke } from './icon.ts';
@@ -262,13 +262,14 @@ export const DateField = ({
   const buttonRef = useRef<HTMLButtonElement>(null);
   const labelId = useId();
   const valueId = useId();
+  const date = weekdayFullDateParts(value);
   useCloseOutside(hostRef, open, () => setOpen(false));
   const close = (): void => {
     setOpen(false);
     buttonRef.current?.focus();
   };
   return (
-    <div className={`relative ${className ?? ''}`} ref={hostRef}>
+    <div className={`@container relative ${className ?? ''}`} ref={hostRef}>
       <span className="block text-ink-soft text-sm" id={labelId}>
         {label}
       </span>
@@ -282,12 +283,19 @@ export const DateField = ({
         ref={buttonRef}
         type="button"
       >
+        {/*
+         * Where large text leaves the field too narrow for the date, it may
+         * break after the weekday and before the year, and below 9rem the
+         * picture of a calendar gives its room to the date.
+         */}
         <span id={valueId}>
-          {formatWeekdayFullDate(value)} · {relativeDateText(today, value)}
+          {date.weekday} {date.dayMonth}
+          <wbr />
+          {date.year} · {relativeDateText(today, value)}
         </span>
         <CalendarDays
           aria-hidden={true}
-          className="shrink-0"
+          className="@max-[9rem]:hidden shrink-0"
           size={iconSize}
           strokeWidth={iconStroke}
         />

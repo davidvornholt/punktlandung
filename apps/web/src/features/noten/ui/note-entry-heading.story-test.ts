@@ -1,5 +1,10 @@
 import { expect, test as it } from '@playwright/test';
 import { chooser } from './noten-list.story-locators.ts';
+import {
+  doubleTextSize,
+  normalTextSize,
+  setTextSize,
+} from './text-size.story-fixtures.ts';
 
 const phone = { width: 320, height: 640 };
 const story = 'features/noten/ui/noten-list-voll/Voll';
@@ -10,17 +15,20 @@ const faecher = [
   { id: 'nwt', name: 'Naturwissenschaft und Technik' },
 ];
 
+it.afterEach(async ({ page }) => {
+  await setTextSize(page, normalTextSize);
+});
+
 for (const theme of ['light', 'dark'] as const) {
   for (const { id, name } of faecher) {
     it(`reach another Fach from a new Note in ${name} on a phone in ${theme}`, async ({
       mount,
       page,
     }) => {
+      await setTextSize(page, doubleTextSize);
       await page.setViewportSize(phone);
       await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
       const component = await mount(story);
-      // Mounting loads the gallery afresh, so a style added before it would be lost.
-      await page.addStyleTag({ content: 'html {font-size:32px}' });
       await component.locator(`[data-add-note="${id}"]`).click();
       const heading = component.getByRole('heading', {
         name: `Neue Note in ${name}`,
@@ -42,19 +50,6 @@ for (const theme of ['light', 'dark'] as const) {
           phone.width,
         );
       }
-      // At this size the pinned bars leave only a strip of the sheet free, and
-      // Playwright's own scrolling leaves the link behind one of them.
-      const pinned = await component
-        .getByRole('navigation', { name: 'Fächer dieser Seite' })
-        .boundingBox();
-      await link.evaluate(
-        (element, top) =>
-          scrollBy({
-            behavior: 'instant',
-            top: element.getBoundingClientRect().top - top,
-          }),
-        (pinned?.y ?? 0) + (pinned?.height ?? 0),
-      );
       await link.click();
       await expect(chooser(component)).toBeVisible();
     });
