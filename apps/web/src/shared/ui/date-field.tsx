@@ -31,8 +31,14 @@ import { prefersReducedMotion } from './motion.ts';
 const earliest = '0000-01-01';
 const latest = '9999-12-31';
 
+/*
+ * Where large text leaves the calendar narrower than 14rem, as on a small
+ * phone, a two-digit day would not fit its column and run into the next. So
+ * the days and their weekdays there grow only as far as their columns allow,
+ * which the calendar's sides and gaps then give up their room for.
+ */
 const dayClass =
-  'relative grid h-9 place-items-center text-[0.90625rem] hover:bg-paper disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent aria-pressed:bg-ink aria-pressed:font-bold aria-pressed:text-paper';
+  'relative grid h-9 place-items-center text-[0.90625rem] @max-[14rem]:text-[min(0.90625rem,9cqi)] hover:bg-paper disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent aria-pressed:bg-ink aria-pressed:font-bold aria-pressed:text-paper';
 
 /** Today carries the red dot a Note is drawn with. */
 const todayClass =
@@ -135,13 +141,13 @@ const Calendar = ({
     // biome-ignore lint/a11y/noNoninteractiveElementInteractions: The dialog listens for Escape and the arrow keys on behalf of the buttons inside it, which are what takes focus.
     <div
       aria-label="Datum wählen"
-      className="@container absolute top-full left-0 z-20 mt-1.5 desk:w-[300px] w-full animate-eases-in border-[1.5px] border-ink bg-sheet px-2.5 pt-2 pb-2.5"
+      className="@container absolute top-full left-0 z-20 mt-1.5 desk:w-[300px] w-full animate-eases-in border-[1.5px] border-ink bg-sheet @max-[14rem]:px-0.5 px-2.5 pt-2 pb-2.5"
       onKeyDown={onKeyDown}
       ref={dialogRef}
       role="dialog"
     >
-      {/* Where the month's name leaves no room for the buttons beside it, as with large text on a small phone, it takes a row of its own above them, and the buttons reach into the padding to share the row below. */}
-      <div className="@max-[14rem]:-mx-2 mb-1 flex @max-[14rem]:flex-wrap items-center justify-between">
+      {/* Where the month's name leaves no room for the buttons beside it, as with large text on a small phone, it takes a row of its own above them. */}
+      <div className="mb-1 flex @max-[14rem]:flex-wrap items-center justify-between">
         <IconButton
           disabled={dayAfter(month, -1) === null}
           icon={ChevronLeft}
@@ -161,11 +167,14 @@ const Calendar = ({
           onClick={() => turn(1)}
         />
       </div>
-      <div className="grid grid-cols-7 gap-0.5" ref={gridRef}>
+      <div
+        className="grid grid-cols-7 @max-[14rem]:gap-0 gap-0.5"
+        ref={gridRef}
+      >
         {weekdayHeads.map((weekday) => (
           <span
             aria-hidden="true"
-            className="grid h-[26px] place-items-center text-ink-soft text-xs"
+            className="grid h-[26px] place-items-center text-ink-soft text-xs @max-[14rem]:text-[min(0.75rem,8cqi)]"
             key={weekday}
           >
             {weekday}

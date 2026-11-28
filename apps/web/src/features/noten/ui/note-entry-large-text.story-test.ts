@@ -203,6 +203,70 @@ for (const theme of themes) {
   });
 }
 
+/** The size of a day in the calendar at the normal text size, which large text never makes smaller. */
+const normalDayPixels = 14.5;
+
+for (const theme of themes) {
+  it(`read and tap every day of the calendar on a small phone with twice the text size in ${theme}`, async ({
+    mount,
+    page,
+  }) => {
+    await setTextSize(page, doubleTextSize);
+    await onPhone(page, theme);
+    const form = await openNewNote(page, mount(story), 'kunst');
+    await form.getByRole('button', { name: datum }).click();
+    const calendar = form.getByRole('dialog', { name: 'Datum wählen' });
+    await calendar.scrollIntoViewIfNeeded();
+    await page.evaluate(() => scrollTo({ behavior: 'instant', left: 0 }));
+    // Each day and weekday with the box it has, the box its words take, and what a tap in its middle reaches.
+    const cells = await calendar.evaluate((dialog) =>
+      [...dialog.querySelectorAll('[data-date], span[aria-hidden="true"]')].map(
+        (cell) => {
+          const box = cell.getBoundingClientRect();
+          const words = document.createRange();
+          words.selectNodeContents(cell);
+          const text = words.getBoundingClientRect();
+          const hit = document.elementFromPoint(
+            box.left + box.width / 2,
+            box.top + box.height / 2,
+          );
+          return {
+            name: cell.textContent ?? '',
+            day: cell.matches('[data-date]'),
+            box: { left: box.left, right: box.right },
+            text: { left: text.left, right: text.right },
+            pixels: Number.parseFloat(getComputedStyle(cell).fontSize),
+            reached: hit !== null && (hit === cell || cell.contains(hit)),
+          };
+        },
+      ),
+    );
+    expect(cells.filter((cell) => cell.day)).toHaveLength(30);
+    for (const cell of cells) {
+      // Its words stay inside its own column, so they don't run into the next.
+      expect
+        .soft(cell.text.left, `${cell.name} left`)
+        .toBeGreaterThanOrEqual(cell.box.left);
+      expect
+        .soft(cell.text.right, `${cell.name} right`)
+        .toBeLessThanOrEqual(cell.box.right);
+      expect
+        .soft(cell.box.right, `${cell.name} on the screen`)
+        .toBeLessThanOrEqual(phone.width);
+      if (cell.day) {
+        expect
+          .soft(cell.pixels, `${cell.name} size`)
+          .toBeGreaterThan(normalDayPixels);
+        expect.soft(cell.reached, `${cell.name} reached`).toBe(true);
+      }
+    }
+    await calendar.locator('[data-date="2026-11-12"]').click();
+    await expect(form.getByRole('button', { name: datum })).toContainText(
+      '12.11.',
+    );
+  });
+}
+
 it('keep the buttons of a new Note pinned on a small phone at the normal text size', async ({
   mount,
   page,
