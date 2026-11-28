@@ -13,7 +13,6 @@ import type { HeroDot } from './hero-layout.ts';
  * picks out its Fach, and the tooltip names its Note.
  */
 
-/** What the motion of the dots knows of them, as it is at the moment. */
 export type PointedDots = {
   readonly group: SVGGElement | null;
   /** How many of the dots are shown: the first `count`. */
@@ -73,11 +72,31 @@ const putFound = (dots: PointedDots, { index, seen }: Found): void => {
   }
 };
 
+/** While the circles lie astray the pointer goes through them, so it finds none where no dot is drawn. */
+const letThrough = (group: SVGGElement | null, through: boolean): void => {
+  if (through) {
+    group?.style.setProperty('pointer-events', 'none');
+  } else {
+    group?.style.removeProperty('pointer-events');
+  }
+};
+
 export const createPointing = (dots: PointedDots): Pointing => {
   let astray = false;
   let pointer: { readonly x: number; readonly y: number } | null = null;
   /** The circle the page was last told the pointer is over, if it is one of the dots. */
   let pointed: number | null = null;
+  /** A circle the page was told of here but the browser never found, so it is told here when the pointer leaves it. */
+  let told: number | null = null;
+
+  /** Tells the page the pointer left the circle that only this module told it of. */
+  const leaveTold = (relatedTarget: EventTarget | null): void => {
+    const circle = told === null ? undefined : dots.group?.children[told];
+    told = null;
+    circle?.dispatchEvent(
+      new PointerEvent('pointerout', { bubbles: true, relatedTarget }),
+    );
+  };
   let watching: {
     readonly figure: SVGSVGElement;
     readonly stop: AbortController;
@@ -92,6 +111,7 @@ export const createPointing = (dots: PointedDots): Pointing => {
     const from = pointed === null ? figure : dots.group.children[pointed];
     const to = index === null ? figure : dots.group.children[index];
     pointed = index;
+    told = index;
     from?.dispatchEvent(
       new PointerEvent('pointerout', { bubbles: true, relatedTarget: to }),
     );
@@ -131,20 +151,21 @@ export const createPointing = (dots: PointedDots): Pointing => {
       event.target instanceof Element && dots.group !== null
         ? Array.prototype.indexOf.call(dots.group.children, event.target)
         : -1;
+    // The browser found something else: it does not know to tell the page the pointer left the told circle.
+    if (event.isTrusted && told !== null) {
+      if (index === told) {
+        told = null;
+      } else {
+        leaveTold(event.target);
+      }
+    }
     pointed = index < 0 ? null : index;
   };
   const onPointerLeave = (event: PointerEvent): void => {
     pointer = null;
-    // A circle the page was told of, but the browser never found, is left too.
-    if (pointed !== null) {
-      const circle = dots.group?.children[pointed];
-      pointed = null;
-      circle?.dispatchEvent(
-        new PointerEvent('pointerout', {
-          bubbles: true,
-          relatedTarget: event.relatedTarget,
-        }),
-      );
+    pointed = null;
+    if (told !== null) {
+      leaveTold(event.relatedTarget);
     }
   };
 
@@ -157,12 +178,7 @@ export const createPointing = (dots: PointedDots): Pointing => {
     setAstray: (next) => {
       if (next !== astray) {
         astray = next;
-        // While the circles lie astray the pointer goes through them, so it finds none where no dot is drawn.
-        if (astray) {
-          dots.group?.style.setProperty('pointer-events', 'none');
-        } else {
-          dots.group?.style.removeProperty('pointer-events');
-        }
+        letThrough(dots.group, astray);
       }
     },
     follow,
@@ -184,6 +200,7 @@ export const createPointing = (dots: PointedDots): Pointing => {
     reset: () => {
       astray = false;
       pointed = null;
+      told = null;
     },
     stop,
   };

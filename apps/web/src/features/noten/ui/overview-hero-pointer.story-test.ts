@@ -95,6 +95,27 @@ const paintedAbove = (
     : box.top + (((top + bottom) / 2) * box.height) / canvas.height;
 };
 
+/** Keeps on `root` what the tooltip layer would name: the tip of what the pointer was last over. */
+const listenForTips = (root: Element): void => {
+  const told = root as Element & {
+    tip?: string | null;
+    stopTelling?: AbortController;
+  };
+  told.tip = null;
+  told.stopTelling = new AbortController();
+  document.addEventListener(
+    'pointerover',
+    (event) => {
+      told.tip =
+        event.target instanceof Element
+          ? (event.target.closest('[data-tip]')?.getAttribute('data-tip') ??
+            null)
+          : null;
+    },
+    { signal: told.stopTelling.signal },
+  );
+};
+
 it('nennt die Note eines Punkts, auf den man zeigt, während er noch landet', async ({
   mount,
   page,
@@ -121,26 +142,7 @@ it('nennt die Note eines Punkts, auf den man zeigt, während er noch landet', as
   const fachId = await second.getAttribute('data-fach');
   await page.keyboard.press('ArrowLeft');
   await expect(slider).toHaveValue('1');
-  await component.evaluate((root) => {
-    const told = root as Element & {
-      tip?: string | null;
-      stopTelling?: AbortController;
-    };
-    told.tip = null;
-    told.stopTelling = new AbortController();
-    // What the tooltip layer would name: the tip of what the pointer was last over.
-    document.addEventListener(
-      'pointerover',
-      (event) => {
-        told.tip =
-          event.target instanceof Element
-            ? (event.target.closest('[data-tip]')?.getAttribute('data-tip') ??
-              null)
-            : null;
-      },
-      { signal: told.stopTelling.signal },
-    );
-  });
+  await component.evaluate(listenForTips);
 
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.evaluate(freezeFrames);
@@ -165,6 +167,28 @@ it('nennt die Note eines Punkts, auf den man zeigt, während er noch landet', as
         component.evaluate((root) => (root as Element & { tip?: string }).tip),
       )
       .toBe(tip);
+    await expect(
+      component
+        .locator(`[data-part="hero-dot"][data-fach="${fachId}"]`)
+        .first(),
+    ).toHaveAttribute('data-picked', '');
+
+    // Straight on to the bar: the Note is no longer pointed at.
+    const bar = await component
+      .locator('[data-part="ruler-body"]')
+      .boundingBox();
+    await page.mouse.move(
+      (bar?.x ?? 0) + (bar?.width ?? 0) - 2,
+      (bar?.y ?? 0) + (bar?.height ?? 0) / 2,
+    );
+    await expect(component.locator('[data-picked]')).toHaveCount(0);
+    await expect
+      .poll(() =>
+        component.evaluate((root) => (root as Element & { tip?: string }).tip),
+      )
+      .not.toBe(tip);
+    // And back to the dot, still on its way.
+    await page.mouse.move(x, y ?? 0);
     await expect(
       component
         .locator(`[data-part="hero-dot"][data-fach="${fachId}"]`)
