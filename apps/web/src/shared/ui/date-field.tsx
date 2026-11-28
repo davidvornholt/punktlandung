@@ -140,8 +140,8 @@ const Calendar = ({
       ref={dialogRef}
       role="dialog"
     >
-      {/* Where the month's name leaves no room for the buttons beside it, as with large text on a small phone, it takes a row of its own above them. */}
-      <div className="mb-1 flex @max-[14rem]:flex-wrap items-center justify-between">
+      {/* Where the month's name leaves no room for the buttons beside it, as with large text on a small phone, it takes a row of its own above them, and the buttons reach into the padding to share the row below. */}
+      <div className="@max-[14rem]:-mx-2 mb-1 flex @max-[14rem]:flex-wrap items-center justify-between">
         <IconButton
           disabled={dayAfter(month, -1) === null}
           icon={ChevronLeft}
