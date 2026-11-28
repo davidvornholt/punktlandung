@@ -207,12 +207,19 @@ const settleAll = (
   });
 };
 
+/** Tenths of a pixel in a pixel: the dots are drawn to a tenth. */
+const perPixel = 10;
+
+/** A length in whole tenths of a pixel, as it is drawn. */
+const inTenths = (pixels: number): number => Math.round(pixels * perPixel);
+
 /**
  * How far the settled dots must move sideways, all together, so that their
  * area as drawn balances where the fulcrum stands: at the Noten's centre by
  * mass. A pile grows to both sides only as room allows, and a tie goes to the
- * left, so without this the piles would lean a little to one side. The areas
- * are those of the radii as drawn, rounded to tenths.
+ * left, so without this the piles would lean a little to one side. It is
+ * counted in whole tenths of a pixel, from the dots as drawn, so that the
+ * dots move by exactly that and none of them past an end of the bar.
  */
 const balancingShift = (
   notes: ReadonlyArray<HeroNote>,
@@ -223,31 +230,28 @@ const balancingShift = (
   let moment = 0;
   let area = 0;
   let drawn = 0;
+  // In whole tenths of a pixel, as the dots are drawn.
+  let left = Math.floor(limits.balanceReach * pitch * perPixel);
+  let right = left;
   for (const [index, dot] of settled.entries()) {
     const note = notes[index];
+    const x = inTenths(dot.x);
+    const r = inTenths(dot.r);
+    left = Math.min(left, x - r);
+    right = Math.min(right, width * perPixel - x - r);
     if (note !== undefined) {
       mass += note.mass;
-      moment += note.mass * unitOf(note.punkte) * pitch;
-      const r = tenths(dot.r);
+      moment += note.mass * unitOf(note.punkte) * pitch * perPixel;
       area += r ** 2;
-      drawn += r ** 2 * dot.x;
+      drawn += r ** 2 * x;
     }
   }
   if (mass <= 0 || area <= 0) {
     return 0;
   }
-  const most = limits.balanceReach * pitch;
-  const left = settled.reduce(
-    (edge, dot) => Math.min(edge, dot.x - dot.r),
-    most,
-  );
-  const right = settled.reduce(
-    (edge, dot) => Math.min(edge, width - dot.x - dot.r),
-    most,
-  );
   return Math.max(
     -Math.max(0, left),
-    Math.min(Math.max(0, right), moment / mass - drawn / area),
+    Math.min(Math.max(0, right), Math.round(moment / mass - drawn / area)),
   );
 };
 
@@ -302,8 +306,7 @@ export const heroLayout = (
     full *= Math.sqrt(maxPile / pileHeight(settled)) * limits.shrinkMargin;
     settled = settleAll(notes, pitch, radiusBy(full, heaviest));
   }
-  // In tenths, as the dots are drawn, so every dot moves by the same amount.
-  const shift = tenths(balancingShift(notes, settled, { pitch, width }));
+  const shift = balancingShift(notes, settled, { pitch, width });
   const beam = phone ? limits.phoneBeam : limits.beam;
   const beamY =
     fixedBeamY ?? Math.ceil(Math.max(pileHeight(settled), full * 2) + headroom);
@@ -315,7 +318,7 @@ export const heroLayout = (
     beam,
     beamY,
     dots: settled.map((dot) => ({
-      x: tenths(dot.x + shift),
+      x: (inTenths(dot.x) + shift) / perPixel,
       y: tenths(dot.y + beamY),
       r: tenths(dot.r),
     })),

@@ -229,16 +229,28 @@ describe('heroLayout: der Platz eines Punkts', () => {
     expect(dot.y).toBeLessThan(left.y);
   });
 
-  it('lässt eine Note am Ende der Latte auf der Latte, auch neben einer, die nicht zählt', () => {
-    // The Note that doesn't count is still drawn, so the two can't balance exactly.
-    const ends = [
-      { punkte: 0, mass: 0 },
-      { punkte: 15, mass: 1 },
+  it('lässt die Noten an den Enden der Latte auf der Latte, auch neben einer, die kaum zählt', () => {
+    // A Note that doesn't count, or barely, is still drawn, so these can't balance exactly.
+    const cases: ReadonlyArray<ReadonlyArray<HeroNote>> = [
+      [
+        { punkte: 0, mass: 0 },
+        { punkte: 15, mass: 1 },
+      ],
+      [
+        { punkte: 15, mass: 0 },
+        { punkte: 0, mass: 1 },
+      ],
+      [
+        ...Array.from({ length: 5 }, () => ({ punkte: 0, mass: 0.1 })),
+        { punkte: 15, mass: 0.5 },
+      ],
     ];
-    for (const width of [desktop, phone]) {
-      const layout = heroLayout(ends, width);
-      expect(offTheBar(layout)).toEqual([]);
-      expect(atTheirValues(layout, ends)).toBe(true);
+    for (const ends of cases) {
+      for (const width of [desktop, phone, 334, 345]) {
+        const layout = heroLayout(ends, width);
+        expect(offTheBar(layout)).toEqual([]);
+        expect(atTheirValues(layout, ends)).toBe(true);
+      }
     }
   });
 
