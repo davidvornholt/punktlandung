@@ -16,6 +16,7 @@ import {
   seenAt,
   wayEnds,
 } from './hero-dots-model.ts';
+import { createPointing, type Pointing } from './hero-dots-pointer.ts';
 import type { HeroDot, HeroLayout } from './hero-layout.ts';
 import type { HeroDotInfo } from './hero-model.ts';
 
@@ -29,7 +30,8 @@ import type { HeroDotInfo } from './hero-model.ts';
  * The figure's circles, which nobody sees, are put at the dots' places once
  * the dots have come to rest, so that pointing at one finds the Note drawn
  * there. Putting a circle at a new place makes the browser work out its
- * style again, so a frame puts at most `perFrame` circles.
+ * style again, so a frame puts at most `perFrame` circles. Until then the
+ * dot under the pointer is found without them (hero-dots-pointer.ts).
  */
 
 const sync = {
@@ -156,7 +158,7 @@ const putCircles = (state: State, limit: number): boolean => {
 };
 
 /** Draws the frame at `now`; tells whether the next frame must be drawn too. */
-const drawFrame = (state: State, now: number): boolean => {
+const drawFrame = (state: State, pointing: Pointing, now: number): boolean => {
   const recolouring = state.recolouringUntil > 0;
   if (recolouring) {
     readColours(state);
@@ -175,16 +177,21 @@ const drawFrame = (state: State, now: number): boolean => {
   }
   // Once the dots rest, the circles follow them, where nobody sees them go.
   const waiting = !moving && putCircles(state, sync.perFrame);
+  pointing.follow();
+  pointing.setAstray(moving || waiting);
   return moving || recolouring || waiting;
 };
 
-/** Sends every dot on its way to its place in `layout`, and draws them as they are seen now. */
+/**
+ * Sends every dot on its way to its place in `layout`, and draws them as
+ * they are seen now; tells whether the dots were drawn anew.
+ */
 const showIn = (
   state: State,
   parts: Parts,
   layout: HeroLayout,
   change: Change,
-): void => {
+): boolean => {
   const now = performance.now();
   // Dots that were drawn anew, or added and removed, are put at their places.
   const fresh =
@@ -218,6 +225,7 @@ const showIn = (
   state.until = Math.max(0, ...state.ways.map(wayEnds));
   state.restDrawn = false;
   draw(state, now);
+  return fresh;
 };
 
 /** Lets the dots that are not picked out step back, or come forward again. */
@@ -253,10 +261,11 @@ export const createDotsMotion = (): DotsMotion => {
     restDrawn: false,
     drawnAt: Number.NaN,
   };
+  const pointing = createPointing(state);
   let frame = 0;
 
   const tick = (now: number): void => {
-    frame = drawFrame(state, now) ? requestAnimationFrame(tick) : 0;
+    frame = drawFrame(state, pointing, now) ? requestAnimationFrame(tick) : 0;
   };
   const run = (): void => {
     if (frame === 0) {
@@ -300,7 +309,12 @@ export const createDotsMotion = (): DotsMotion => {
       halt();
       scheme?.addEventListener('change', onScheme);
       watchResolution();
-      showIn(state, parts, layout, change);
+      if (showIn(state, parts, layout, change)) {
+        pointing.reset();
+      }
+      // The circles go to their places only once the dots rest.
+      pointing.setAstray(true);
+      pointing.watch();
       run();
     },
     pick: (fachId, animate) => {
@@ -317,6 +331,7 @@ export const createDotsMotion = (): DotsMotion => {
       halt();
       scheme?.removeEventListener('change', onScheme);
       unwatchResolution();
+      pointing.stop();
     },
   };
 };
