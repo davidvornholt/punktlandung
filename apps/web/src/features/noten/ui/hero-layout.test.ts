@@ -4,6 +4,7 @@ import { tenths } from '#/shared/ui/ruler/geometry.ts';
 import { punkteScale } from '#/shared/ui/ruler/scale.ts';
 import { calculateTrend } from '../services/trend-calculation.ts';
 import {
+  type HeroDot,
   type HeroNote,
   heroDayLayout,
   heroLayout,
@@ -32,13 +33,39 @@ const placeOf = (punkte: number, pitch: number): number =>
 /** The share of a unit a pile may take, as the layout has it. */
 const columnShare = 0.74;
 
-/**
- * How far a dot may lie beside its own value: as far as its pile's width lets
- * it, and a tenth of a unit more, by which all piles move together so that
- * they balance where the fulcrum stands.
- */
+/** How far a dot may lie beside its own value: as far as its pile's width lets it. */
 const reachOf = (r: number, pitch: number): number =>
-  Math.max(0, (pitch * columnShare) / 2 - r) + pitch / 10;
+  Math.max(0, (pitch * columnShare) / 2 - r) + 0.06;
+
+/**
+ * Whether the dots lie at their values once all of them move back by one
+ * amount, the one that balances them, and that amount is at most a tenth of a
+ * unit.
+ */
+const atTheirValues = (
+  layout: { readonly pitch: number; readonly dots: ReadonlyArray<HeroDot> },
+  values: ReadonlyArray<HeroNote>,
+): boolean => {
+  let lowest = Number.NEGATIVE_INFINITY;
+  let highest = Number.POSITIVE_INFINITY;
+  for (const [index, dot] of layout.dots.entries()) {
+    const beside = dot.x - placeOf(values[index]?.punkte ?? 0, layout.pitch);
+    const reach = reachOf(dot.r, layout.pitch);
+    lowest = Math.max(lowest, beside - reach);
+    highest = Math.min(highest, beside + reach);
+  }
+  const most = layout.pitch / 10;
+  return lowest <= highest && lowest <= most && highest >= -most;
+};
+
+/** The dots that reach past either end of the bar. */
+const offTheBar = (layout: {
+  readonly width: number;
+  readonly dots: ReadonlyArray<HeroDot>;
+}): ReadonlyArray<HeroDot> =>
+  layout.dots.filter(
+    (dot) => dot.x - dot.r < -0.05 || dot.x + dot.r > layout.width + 0.05,
+  );
 
 /** Where the discs balance as drawn: the centre of their areas. */
 const balanceOf = (dots: ReadonlyArray<{ x: number; r: number }>): number =>
@@ -72,15 +99,12 @@ describe('heroLayout', () => {
 
     it(`hält bei ${width} px jeden Punkt bei seinem Wert und über der Latte`, () => {
       const layout = heroLayout(notes, width);
-      const outside = layout.dots.filter((dot, index) => {
-        const place = placeOf(notes[index]?.punkte ?? 0, layout.pitch);
-        return (
-          Math.abs(dot.x - place) > reachOf(dot.r, layout.pitch) ||
-          dot.y + dot.r > layout.beamY + 0.25 ||
-          dot.y - dot.r < 0
-        );
-      });
+      expect(atTheirValues(layout, notes)).toBe(true);
+      const outside = layout.dots.filter(
+        (dot) => dot.y + dot.r > layout.beamY + 0.25 || dot.y - dot.r < 0,
+      );
       expect(outside).toEqual([]);
+      expect(offTheBar(layout)).toEqual([]);
     });
   }
 
@@ -205,6 +229,19 @@ describe('heroLayout: der Platz eines Punkts', () => {
     expect(dot.y).toBeLessThan(left.y);
   });
 
+  it('lässt eine Note am Ende der Latte auf der Latte, auch neben einer, die nicht zählt', () => {
+    // The Note that doesn't count is still drawn, so the two can't balance exactly.
+    const ends = [
+      { punkte: 0, mass: 0 },
+      { punkte: 15, mass: 1 },
+    ];
+    for (const width of [desktop, phone]) {
+      const layout = heroLayout(ends, width);
+      expect(offTheBar(layout)).toEqual([]);
+      expect(atTheirValues(layout, ends)).toBe(true);
+    }
+  });
+
   it('legt ganze Notenpunkte wie zuvor in ihre Stapel', () => {
     // Positions the layout gave these Noten while it still piled by whole
     // column, all moved by the same bit sideways so that they balance.
@@ -220,11 +257,11 @@ describe('heroLayout: der Platz eines Punkts', () => {
     const narrow = heroLayout(wholeNotes, phone);
     expect([narrow.beamY, narrow.height]).toEqual([73, 243]);
     expect([0, 5, 17, 30, 47].map((index) => narrow.dots[index])).toEqual([
-      { x: 85.7, y: 62.5, r: 10.5 },
-      { x: 353.8, y: 62.5, r: 10.5 },
-      { x: 351.3, y: 45.6, r: 6.1 },
-      { x: 232, y: 37.5, r: 10.5 },
-      { x: 205.1, y: 20.6, r: 6.1 },
+      { x: 85.8, y: 62.5, r: 10.5 },
+      { x: 353.9, y: 62.5, r: 10.5 },
+      { x: 351.4, y: 45.6, r: 6.1 },
+      { x: 232.1, y: 37.5, r: 10.5 },
+      { x: 205.2, y: 20.6, r: 6.1 },
     ]);
   });
 });
@@ -294,20 +331,31 @@ describe('heroDayLayout', () => {
       ['C', '2026-09-08', 13],
       ['A', '2026-09-09', 10],
     ]);
-    for (const width of [desktop, phone]) {
-      const now = heroLayout(heroNotesAfter(repeated, repeated.length), width);
-      for (const [index, entry] of repeated.entries()) {
-        const count = index + 1;
-        const layout = heroDayLayout({
-          count,
-          entries: repeated,
-          today: now,
-          width,
-        });
-        const fulcrum = placeOf(entry.schnitt ?? 0, layout.pitch);
-        expect(
-          Math.abs(balanceOf(layout.dots.slice(0, count)) - fulcrum),
-        ).toBeLessThan(0.5);
+    // Four light Noten whose radius rounds up as drawn, against one heavy one.
+    const rounded = trendOf([
+      ['A', '2026-09-01', 0],
+      ['A', '2026-09-02', 0],
+      ['B', '2026-09-03', 15],
+      ['A', '2026-09-04', 0],
+      ['A', '2026-09-05', 0],
+    ]);
+    for (const verlauf of [repeated, rounded]) {
+      for (const width of [desktop, phone]) {
+        const now = heroLayout(heroNotesAfter(verlauf, verlauf.length), width);
+        for (const [index, entry] of verlauf.entries()) {
+          const count = index + 1;
+          const layout = heroDayLayout({
+            count,
+            entries: verlauf,
+            today: now,
+            width,
+          });
+          // Where the figure draws the fulcrum: at the day's Schnitt.
+          const fulcrum = placeOf(entry.schnitt ?? 0, layout.pitch);
+          expect(
+            Math.abs(balanceOf(layout.dots.slice(0, count)) - fulcrum),
+          ).toBeLessThan(1);
+        }
       }
     }
   });
