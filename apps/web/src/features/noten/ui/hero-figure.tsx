@@ -184,7 +184,10 @@ const HeroSvg = ({
           />
         </g>
       </svg>
-      <canvas className="pointer-events-none absolute" ref={parts.canvas} />
+      {/* The canvas only draws what the figure's image already tells, so assistive technology skips it. */}
+      <div aria-hidden={true} className="pointer-events-none absolute inset-0">
+        <canvas className="absolute" ref={parts.canvas} />
+      </div>
     </>
   );
 };
@@ -199,7 +202,11 @@ export const HeroFigure = (props: HeroFigureProps) => {
   const hostRef = useRef<HTMLDivElement>(null);
   const width = useHostWidth(hostRef);
   return (
-    <div className="relative -mx-4 desk:mx-0 min-w-0" ref={hostRef}>
+    // On a phone the figure spans the screen, and the canvas's margin beyond it must not let the page scroll sideways.
+    <div
+      className="relative -mx-4 desk:mx-0 min-w-0 max-desk:overflow-x-clip"
+      ref={hostRef}
+    >
       {width === null ? null : <HeroSvg {...props} width={width} />}
     </div>
   );

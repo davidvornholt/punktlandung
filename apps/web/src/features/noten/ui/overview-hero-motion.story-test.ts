@@ -7,6 +7,9 @@ import { expect, test as it } from '@playwright/test';
 const story = 'features/noten/ui/overview-hero/Verlauf';
 
 const opaque = 255;
+const phone = { width: 390, height: 844 } as const;
+/** A canvas that has been given its size. */
+const sized = /\d/u;
 /** The second and third Note, as `slice` takes them. */
 const arrivedThird = 3;
 
@@ -162,4 +165,36 @@ it('lässt einen Punkt nicht weiter landen, wenn die Bewegung mitten im Landen a
       .slice(1, arrivedThird)
       .map((dot) => dot.alpha),
   ).toEqual([opaque, opaque]);
+});
+
+it('lässt die Seite auf dem Telefon nicht zur Seite rollen', async ({
+  mount,
+  page,
+}) => {
+  await page.setViewportSize(phone);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const component = await mount(story);
+
+  await expect(component.locator('canvas')).toHaveAttribute('width', sized);
+  expect(
+    await page.evaluate(() => ({
+      scroll: document.documentElement.scrollWidth,
+      client: document.documentElement.clientWidth,
+    })),
+  ).toEqual({ scroll: phone.width, client: phone.width });
+});
+
+it('zeigt Hilfstechnik nur das Bild der Figur, nicht die Leinwand darüber', async ({
+  mount,
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const component = await mount(story);
+
+  await expect(component.getByRole('img')).toHaveCount(1);
+  expect(
+    await component
+      .locator('canvas')
+      .evaluate((canvas) => canvas.closest('[aria-hidden="true"]') !== null),
+  ).toBe(true);
 });
