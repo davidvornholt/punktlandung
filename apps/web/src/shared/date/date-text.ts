@@ -55,9 +55,12 @@ export const formatDayMonth = (isoDate: string): string => {
 export const formatWeekdayDate = (isoDate: string): string =>
   `${weekdaysShort[utcDate(isoDate).getUTCDay()]}${nbsp}${formatDayMonth(isoDate)}`;
 
-/** "Mo 16.11.2026" */
-export const formatWeekdayFullDate = (isoDate: string): string =>
-  `${formatWeekdayDate(isoDate)}${isoDate.slice(0, yearLength)}`;
+/** "Mo", "16.11." and "2026": the date said in full, in the parts a narrow field may break it into. */
+export const weekdayFullDateParts = (isoDate: string) => ({
+  weekday: weekdaysShort[utcDate(isoDate).getUTCDay()],
+  dayMonth: formatDayMonth(isoDate),
+  year: isoDate.slice(0, yearLength),
+});
 
 /** "Montag, 16. November 2026" */
 export const formatLongDate = (isoDate: string): string => {

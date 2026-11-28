@@ -20,8 +20,8 @@ import { isIsoDateInRange } from '../date/date-range.ts';
 import {
   addDays,
   formatLongDate,
-  formatWeekdayFullDate,
   relativeDateText,
+  weekdayFullDateParts,
 } from '../date/date-text.ts';
 import { buttonClass } from './form-classes.ts';
 import { iconSize, iconStroke } from './icon.ts';
@@ -135,19 +135,25 @@ const Calendar = ({
     // biome-ignore lint/a11y/noNoninteractiveElementInteractions: The dialog listens for Escape and the arrow keys on behalf of the buttons inside it, which are what takes focus.
     <div
       aria-label="Datum wählen"
-      className="absolute top-full left-0 z-20 mt-1.5 desk:w-[300px] w-full animate-eases-in border-[1.5px] border-ink bg-sheet px-2.5 pt-2 pb-2.5"
+      className="@container absolute top-full left-0 z-20 mt-1.5 desk:w-[300px] w-full animate-eases-in border-[1.5px] border-ink bg-sheet px-2.5 pt-2 pb-2.5"
       onKeyDown={onKeyDown}
       ref={dialogRef}
       role="dialog"
     >
-      <div className="mb-1 flex items-center justify-between">
+      {/* Where the month's name leaves no room for the buttons beside it, as with large text on a small phone, it takes a row of its own above them, and the buttons reach into the padding to share the row below. */}
+      <div className="@max-[14rem]:-mx-2 mb-1 flex @max-[14rem]:flex-wrap items-center justify-between">
         <IconButton
           disabled={dayAfter(month, -1) === null}
           icon={ChevronLeft}
           label="Vorheriger Monat"
           onClick={() => turn(-1)}
         />
-        <strong aria-live="polite">{shown.title}</strong>
+        <strong
+          aria-live="polite"
+          className="@max-[14rem]:order-first @max-[14rem]:basis-full @max-[14rem]:text-center"
+        >
+          {shown.title}
+        </strong>
         <IconButton
           disabled={dayAfter(month, 1) === null}
           icon={ChevronRight}
@@ -262,13 +268,14 @@ export const DateField = ({
   const buttonRef = useRef<HTMLButtonElement>(null);
   const labelId = useId();
   const valueId = useId();
+  const date = weekdayFullDateParts(value);
   useCloseOutside(hostRef, open, () => setOpen(false));
   const close = (): void => {
     setOpen(false);
     buttonRef.current?.focus();
   };
   return (
-    <div className={`relative ${className ?? ''}`} ref={hostRef}>
+    <div className={`@container relative ${className ?? ''}`} ref={hostRef}>
       <span className="block text-ink-soft text-sm" id={labelId}>
         {label}
       </span>
@@ -282,12 +289,19 @@ export const DateField = ({
         ref={buttonRef}
         type="button"
       >
+        {/*
+         * Where large text leaves the field too narrow for the date, it may
+         * break after the weekday and before the year, and below 9rem the
+         * picture of a calendar gives its room to the date.
+         */}
         <span id={valueId}>
-          {formatWeekdayFullDate(value)} · {relativeDateText(today, value)}
+          {date.weekday} {date.dayMonth}
+          <wbr />
+          {date.year} · {relativeDateText(today, value)}
         </span>
         <CalendarDays
           aria-hidden={true}
-          className="shrink-0"
+          className="@max-[9rem]:hidden shrink-0"
           size={iconSize}
           strokeWidth={iconStroke}
         />

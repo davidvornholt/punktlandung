@@ -7,6 +7,7 @@ import {
   formatWeekdayDate,
   relativeDateText,
   relativeDayText,
+  weekdayFullDateParts,
 } from './date-text.ts';
 
 describe('addDays', () => {
@@ -31,6 +32,14 @@ describe('Datumstexte', () => {
   it('stellt den Wochentag untrennbar vor das Datum', () => {
     expect(formatWeekdayDate('2026-11-16')).toBe('Mo 16.11.');
     expect(formatWeekdayDate('2026-11-22')).toBe('So 22.11.');
+  });
+
+  it('teilt das volle Datum in Wochentag, Tag und Monat und Jahr', () => {
+    expect(weekdayFullDateParts('2026-11-26')).toEqual({
+      weekday: 'Do',
+      dayMonth: '26.11.',
+      year: '2026',
+    });
   });
 
   it('schreibt das Datum mit Wochentag und Monatsnamen aus', () => {
