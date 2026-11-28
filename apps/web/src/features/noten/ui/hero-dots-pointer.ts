@@ -7,10 +7,14 @@ import type { HeroDot } from './hero-layout.ts';
  * circles, which the pointer finds, are put at the dots' places only once
  * the dots rest (hero-dots-motion.ts); until then they lie astray, and the
  * pointer goes through them. Instead the dot drawn under the pointer is
- * looked for among the dots as they were last drawn, on every frame and on
- * every move of the pointer. Only its circle is put where the dot is drawn,
- * and the page is told that the pointer went over it, as it is at rest: that
- * picks out its Fach, and the tooltip names its Note.
+ * looked for among the dots as they were last drawn, on every frame and
+ * whenever the pointer touches down or moves. Only its circle is put where
+ * the dot is drawn, and the page is told that the pointer went over it, as it
+ * is at rest: that picks out its Fach, and the tooltip names its Note.
+ *
+ * A finger that touches down and stays still sends no move, so its place is
+ * taken from its touching down too. When it lifts, or the browser takes it
+ * over to scroll, the browser sends `pointerleave`, and it is forgotten.
  */
 
 export type PointedDots = {
@@ -141,7 +145,7 @@ export const createPointing = (dots: PointedDots): Pointing => {
     }
   };
 
-  const onPointerMove = (event: PointerEvent): void => {
+  const onPointerAt = (event: PointerEvent): void => {
     pointer = { x: event.clientX, y: event.clientY };
     follow();
   };
@@ -191,7 +195,8 @@ export const createPointing = (dots: PointedDots): Pointing => {
       if (figure !== null) {
         const controller = new AbortController();
         const options = { passive: true, signal: controller.signal };
-        figure.addEventListener('pointermove', onPointerMove, options);
+        figure.addEventListener('pointerdown', onPointerAt, options);
+        figure.addEventListener('pointermove', onPointerAt, options);
         figure.addEventListener('pointerover', onPointerOver, options);
         figure.addEventListener('pointerleave', onPointerLeave, options);
         watching = { figure, stop: controller };
