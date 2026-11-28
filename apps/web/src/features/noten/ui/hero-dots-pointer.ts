@@ -11,6 +11,10 @@ import type { HeroDot } from './hero-layout.ts';
  * whenever the pointer touches down or moves. Only its circle is put where
  * the dot is drawn, and the page is told that the pointer went over it, as it
  * is at rest: that picks out its Fach, and the tooltip names its Note.
+ *
+ * A finger that touches down and stays still sends no move, so its place is
+ * taken from its touching down too. When it lifts, or the browser takes it
+ * over to scroll, the browser sends `pointerleave`, and it is forgotten.
  */
 
 export type PointedDots = {
@@ -141,7 +145,6 @@ export const createPointing = (dots: PointedDots): Pointing => {
     }
   };
 
-  // A finger that touches down and stays still sends no move, so the place it touched is taken from its touching down too.
   const onPointerAt = (event: PointerEvent): void => {
     pointer = { x: event.clientX, y: event.clientY };
     follow();
@@ -162,7 +165,6 @@ export const createPointing = (dots: PointedDots): Pointing => {
     }
     pointed = index < 0 ? null : index;
   };
-  // Also when a finger lifts or the browser takes it over to scroll: the browser then sends `pointerleave`.
   const onPointerLeave = (event: PointerEvent): void => {
     pointer = null;
     pointed = null;
