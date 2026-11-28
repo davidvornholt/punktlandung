@@ -81,6 +81,7 @@ type State = {
   leaning: Lean | null;
   /** Until when a dot is still on its way. */
   until: number;
+  /** Until when the colours ease after the system scheme changed; 0 once they are read as they end. */
   recolouringUntil: number;
   /** Whether the dots are drawn as they rest, once their ways have ended. */
   restDrawn: boolean;
@@ -156,9 +157,13 @@ const putCircles = (state: State, limit: number): boolean => {
 
 /** Draws the frame at `now`; tells whether the next frame must be drawn too. */
 const drawFrame = (state: State, now: number): boolean => {
-  const recolouring = now < state.recolouringUntil;
+  const recolouring = state.recolouringUntil > 0;
   if (recolouring) {
     readColours(state);
+    // The colours are read once more on the first frame after they have eased, however late it comes.
+    if (now >= state.recolouringUntil) {
+      state.recolouringUntil = 0;
+    }
   }
   const moving = now < state.until;
   if (moving || recolouring || !state.restDrawn) {
@@ -271,11 +276,30 @@ export const createDotsMotion = (): DotsMotion => {
     state.recolouringUntil = performance.now() + sync.recolouringMs;
     run();
   };
+  // A canvas keeps the pixels it was drawn with, so it is drawn again for a screen of another density.
+  let resolution: MediaQueryList | null = null;
+  const unwatchResolution = (): void => {
+    resolution?.removeEventListener('change', onResolution);
+    resolution = null;
+  };
+  const watchResolution = (): void => {
+    if (resolution === null && typeof matchMedia === 'function') {
+      resolution = matchMedia(`(resolution: ${devicePixelRatio}dppx)`);
+      resolution.addEventListener('change', onResolution);
+    }
+  };
+  const onResolution = (): void => {
+    unwatchResolution();
+    watchResolution();
+    state.restDrawn = false;
+    run();
+  };
 
   return {
     show: (parts, layout, change) => {
       halt();
       scheme?.addEventListener('change', onScheme);
+      watchResolution();
       showIn(state, parts, layout, change);
       run();
     },
@@ -292,6 +316,7 @@ export const createDotsMotion = (): DotsMotion => {
     stop: () => {
       halt();
       scheme?.removeEventListener('change', onScheme);
+      unwatchResolution();
     },
   };
 };
