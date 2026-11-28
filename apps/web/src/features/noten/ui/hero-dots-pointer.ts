@@ -7,10 +7,10 @@ import type { HeroDot } from './hero-layout.ts';
  * circles, which the pointer finds, are put at the dots' places only once
  * the dots rest (hero-dots-motion.ts); until then they lie astray, and the
  * pointer goes through them. Instead the dot drawn under the pointer is
- * looked for among the dots as they were last drawn, on every frame and on
- * every move of the pointer. Only its circle is put where the dot is drawn,
- * and the page is told that the pointer went over it, as it is at rest: that
- * picks out its Fach, and the tooltip names its Note.
+ * looked for among the dots as they were last drawn, on every frame and
+ * whenever the pointer touches down or moves. Only its circle is put where
+ * the dot is drawn, and the page is told that the pointer went over it, as it
+ * is at rest: that picks out its Fach, and the tooltip names its Note.
  */
 
 export type PointedDots = {
@@ -141,9 +141,16 @@ export const createPointing = (dots: PointedDots): Pointing => {
     }
   };
 
-  const onPointerMove = (event: PointerEvent): void => {
+  // A finger that touches down and stays still sends no move, so the place it touched is taken from its touching down too.
+  const onPointerAt = (event: PointerEvent): void => {
     pointer = { x: event.clientX, y: event.clientY };
     follow();
+  };
+  // A lifted finger is nowhere, unlike a mouse whose button was let go.
+  const onPointerUp = (event: PointerEvent): void => {
+    if (event.pointerType === 'touch') {
+      pointer = null;
+    }
   };
   // Whatever the page was told the pointer went over, by the browser or by `tell`.
   const onPointerOver = (event: PointerEvent): void => {
@@ -191,7 +198,10 @@ export const createPointing = (dots: PointedDots): Pointing => {
       if (figure !== null) {
         const controller = new AbortController();
         const options = { passive: true, signal: controller.signal };
-        figure.addEventListener('pointermove', onPointerMove, options);
+        figure.addEventListener('pointerdown', onPointerAt, options);
+        figure.addEventListener('pointermove', onPointerAt, options);
+        figure.addEventListener('pointerup', onPointerUp, options);
+        figure.addEventListener('pointercancel', onPointerUp, options);
         figure.addEventListener('pointerover', onPointerOver, options);
         figure.addEventListener('pointerleave', onPointerLeave, options);
         watching = { figure, stop: controller };

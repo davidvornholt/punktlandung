@@ -1,3 +1,4 @@
+import type * as playwright from '@playwright/test';
 import { expect, test as it } from '@playwright/test';
 
 /**
@@ -116,12 +117,24 @@ const listenForTips = (root: Element): void => {
   );
 };
 
-it('nennt die Note eines Punkts, auf den man zeigt, während er noch landet', async ({
-  mount,
-  page,
-}) => {
+/** A Note of the Verlauf story held part of the way down, and where it is painted then. */
+type HeldLanding = {
+  readonly x: number;
+  readonly y: number;
+  readonly tip: string | null;
+  readonly fachId: string | null;
+};
+
+/**
+ * Steps the Verlauf to its second Note and holds the page's frames 120 ms
+ * into that Note's landing, when the dot is drawn above its place and its
+ * circle is not there yet. Records the tips the page names on `component`.
+ */
+const holdLanding = async (
+  page: playwright.Page,
+  component: playwright.Locator,
+): Promise<HeldLanding> => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  const component = await mount(story);
   const slider = component.getByRole('slider');
   const second = component.locator('[data-part="hero-dot"]').nth(1);
   await slider.focus();
@@ -146,27 +159,45 @@ it('nennt die Note eines Punkts, auf den man zeigt, während er noch landet', as
 
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.evaluate(freezeFrames);
+  await page.keyboard.press('ArrowRight');
+  await expect(slider).toHaveValue('2');
+  const stepMs = 120;
+  await page.evaluate(
+    (ms) => (globalThis as { held?: HeldFrames }).held?.step(ms),
+    stepMs,
+  );
+  const x = (rest?.x ?? 0) + (rest?.width ?? 0) / 2;
+  const y = await component.evaluate(paintedAbove, {
+    x,
+    below: rest?.y ?? 0,
+  });
+  expect(y).not.toBeNull();
+  return { x, y: y ?? 0, tip, fachId };
+};
+
+/** Stops recording tips and lets the page's frames run on. */
+const letGo = async (
+  page: playwright.Page,
+  component: playwright.Locator,
+): Promise<void> => {
+  await component.evaluate((root) =>
+    (root as Element & { stopTelling?: AbortController }).stopTelling?.abort(),
+  );
+  await page.evaluate(() => (globalThis as { held?: HeldFrames }).held?.thaw());
+};
+
+const toldTip = (component: playwright.Locator) =>
+  component.evaluate((root) => (root as Element & { tip?: string }).tip);
+
+it('nennt die Note eines Punkts, auf den man zeigt, während er noch landet', async ({
+  mount,
+  page,
+}) => {
+  const component = await mount(story);
   try {
-    await page.keyboard.press('ArrowRight');
-    await expect(slider).toHaveValue('2');
-    // Part of the way down: the dot is drawn above its place, where its circle is not yet.
-    const stepMs = 120;
-    await page.evaluate(
-      (ms) => (globalThis as { held?: HeldFrames }).held?.step(ms),
-      stepMs,
-    );
-    const x = (rest?.x ?? 0) + (rest?.width ?? 0) / 2;
-    const y = await component.evaluate(paintedAbove, {
-      x,
-      below: rest?.y ?? 0,
-    });
-    expect(y).not.toBeNull();
-    await page.mouse.move(x, y ?? 0);
-    await expect
-      .poll(() =>
-        component.evaluate((root) => (root as Element & { tip?: string }).tip),
-      )
-      .toBe(tip);
+    const { x, y, tip, fachId } = await holdLanding(page, component);
+    await page.mouse.move(x, y);
+    await expect.poll(() => toldTip(component)).toBe(tip);
     await expect(
       component
         .locator(`[data-part="hero-dot"][data-fach="${fachId}"]`)
@@ -182,13 +213,9 @@ it('nennt die Note eines Punkts, auf den man zeigt, während er noch landet', as
       (bar?.y ?? 0) + (bar?.height ?? 0) / 2,
     );
     await expect(component.locator('[data-picked]')).toHaveCount(0);
-    await expect
-      .poll(() =>
-        component.evaluate((root) => (root as Element & { tip?: string }).tip),
-      )
-      .not.toBe(tip);
+    await expect.poll(() => toldTip(component)).not.toBe(tip);
     // And back to the dot, still on its way.
-    await page.mouse.move(x, y ?? 0);
+    await page.mouse.move(x, y);
     await expect(
       component
         .locator(`[data-part="hero-dot"][data-fach="${fachId}"]`)
@@ -199,21 +226,42 @@ it('nennt die Note eines Punkts, auf den man zeigt, während er noch landet', as
     await page.evaluate(() =>
       (globalThis as { held?: HeldFrames }).held?.thaw(),
     );
-    await expect
-      .poll(() =>
-        component.evaluate((root) => (root as Element & { tip?: string }).tip),
-      )
-      .toBeNull();
+    await expect.poll(() => toldTip(component)).toBeNull();
     await expect(component.locator('[data-picked]')).toHaveCount(0);
   } finally {
-    await component.evaluate((root) =>
-      (
-        root as Element & { stopTelling?: AbortController }
-      ).stopTelling?.abort(),
-    );
-    await page.evaluate(() =>
-      (globalThis as { held?: HeldFrames }).held?.thaw(),
-    );
+    await letGo(page, component);
     await page.mouse.move(0, 0);
+  }
+});
+
+it('nennt die Note eines landenden Punkts, auf dem ein Finger liegt, bis er sich hebt', async ({
+  mount,
+  page,
+}) => {
+  const component = await mount(story);
+  // A finger, sent to the browser as it sends real touches: it touches down and stays still, so no move follows.
+  const client = await page.context().newCDPSession(page);
+  try {
+    const { x, y, tip, fachId } = await holdLanding(page, component);
+    await client.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{ x: Math.round(x), y: Math.round(y) }],
+    });
+    await expect.poll(() => toldTip(component)).toBe(tip);
+    await expect(
+      component
+        .locator(`[data-part="hero-dot"][data-fach="${fachId}"]`)
+        .first(),
+    ).toHaveAttribute('data-picked', '');
+
+    // Lifting the finger lets the Fach go, though the dot is still on its way. A phone shows no tooltip, so none needs hiding.
+    await client.send('Input.dispatchTouchEvent', {
+      type: 'touchEnd',
+      touchPoints: [],
+    });
+    await expect(component.locator('[data-picked]')).toHaveCount(0);
+  } finally {
+    await letGo(page, component);
+    await client.detach();
   }
 });
