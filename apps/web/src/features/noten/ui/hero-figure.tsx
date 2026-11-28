@@ -4,9 +4,10 @@ import { RulerBar } from '#/shared/ui/ruler/ruler-bar.tsx';
 import { useHostWidth } from '#/shared/ui/ruler/ruler-hooks.ts';
 import { punkteScale } from '#/shared/ui/ruler/scale.ts';
 import type { TrendEntry } from '../services/trend-calculation.ts';
-import { type HeroLayout, heroLayout } from './hero-layout.ts';
+import type { Arrival } from './hero-dots-model.ts';
+import { heroDayLayout, heroLayout, heroNotesAfter } from './hero-layout.ts';
 import type { HeroDotInfo } from './hero-model.ts';
-import { type Arrival, useHeroMotion, useHeroParts } from './hero-motion.ts';
+import { useHeroMotion, useHeroParts } from './hero-motion.ts';
 
 /** Where the Gesamtschnitt and the line under it stand below the fulcrum, and how big they are. */
 const figureText = {
@@ -28,9 +29,6 @@ const figureText = {
   },
 } as const;
 
-/** A ring is drawn with a thick line; its radius is drawn in, so it takes the room of its dot. */
-const ringInset = 0.75;
-
 export type HeroFigureProps = {
   /** How a Note that appears arrives. */
   readonly arrival: Arrival;
@@ -47,54 +45,48 @@ export type HeroFigureProps = {
 };
 
 /**
- * The dots on the bar. Pointing at one picks out every Note of its Fach; the
- * tooltip layer names the one pointed at.
+ * The dots on the bar, as circles nobody sees: the canvas over the figure
+ * draws them (hero-dots-motion.ts). Pointing at one picks out every Note of
+ * its Fach; the tooltip layer names the one pointed at.
  */
 const HeroDots = ({
   count,
   dots,
   groupRef,
-  layout,
+  pick,
+  setPick,
 }: Pick<HeroFigureProps, 'count' | 'dots'> & {
   readonly groupRef: RefObject<SVGGElement | null>;
-  readonly layout: HeroLayout;
-}) => {
-  const [pick, setPick] = useState<string | null>(null);
-  return (
-    <g
-      data-part="hero-dots"
-      data-pick={flag(pick !== null)}
-      onPointerLeave={() => setPick(null)}
-      onPointerOver={(event) =>
-        setPick(
-          event.target instanceof Element
-            ? event.target.getAttribute('data-fach')
-            : null,
-        )
-      }
-      ref={groupRef}
-    >
-      {dots.map((dot, index) => {
-        const place = layout.dots[index];
-        return place === undefined ? null : (
-          <circle
-            cx={place.x}
-            cy={place.y}
-            data-away={flag(index >= count)}
-            data-fach={dot.fachId}
-            data-part="hero-dot"
-            data-picked={flag(dot.fachId === pick)}
-            data-ring={flag(dot.ring)}
-            data-stratum={dot.stratum}
-            data-tip={index < count ? dot.tip : undefined}
-            key={dot.id}
-            r={dot.ring ? Math.max(1, place.r - ringInset) : place.r}
-          />
-        );
-      })}
-    </g>
-  );
-};
+  readonly pick: string | null;
+  readonly setPick: (fachId: string | null) => void;
+}) => (
+  <g
+    data-part="hero-dots"
+    onPointerLeave={() => setPick(null)}
+    onPointerOver={(event) =>
+      setPick(
+        event.target instanceof Element
+          ? event.target.getAttribute('data-fach')
+          : null,
+      )
+    }
+    ref={groupRef}
+  >
+    {/* Where a circle lies and how large it is is written by hero-dots-motion.ts. */}
+    {dots.map((dot, index) => (
+      <circle
+        data-away={flag(index >= count)}
+        data-fach={dot.fachId}
+        data-part="hero-dot"
+        data-picked={flag(dot.fachId === pick)}
+        data-ring={flag(dot.ring)}
+        data-stratum={dot.stratum}
+        data-tip={index < count ? dot.tip : undefined}
+        key={dot.id}
+      />
+    ))}
+  </g>
+);
 
 const HeroSvg = ({
   arrival,
@@ -105,14 +97,24 @@ const HeroSvg = ({
   label,
   width,
 }: HeroFigureProps & { readonly width: number }) => {
-  const layout = useMemo(() => heroLayout(entries, width), [entries, width]);
+  const today = useMemo(
+    () => heroLayout(heroNotesAfter(entries, entries.length), width),
+    [entries, width],
+  );
+  const layout = useMemo(
+    () => heroDayLayout({ count, entries, today, width }),
+    [count, entries, today, width],
+  );
   const parts = useHeroParts();
+  const [pick, setPick] = useState<string | null>(null);
   useHeroMotion({
     arrival,
     captionRef,
     count,
+    dots,
     layout,
     parts,
+    pick,
     schnitt: entries[count - 1]?.schnitt ?? null,
   });
   const text = layout.phone ? figureText.phone : figureText.wide;
@@ -128,72 +130,83 @@ const HeroSvg = ({
         y={layout.beamY}
       />
     ),
-    [layout],
+    [layout.beam, layout.beamY, layout.pitch],
   );
   return (
-    <svg
-      aria-label={label}
-      className="block overflow-visible"
-      height={layout.height}
-      role="img"
-      viewBox={`0 0 ${layout.width} ${layout.height}`}
-      width={layout.width}
-    >
-      <g ref={parts.tilt}>
-        {bar}
-        <HeroDots
-          count={count}
-          dots={dots}
-          groupRef={parts.dots}
-          layout={layout}
-        />
-      </g>
-      <g ref={parts.fulcrum}>
-        <path data-part="fulcrum-body" d="M0 0l13 22h-26z" />
-        <path data-part="fulcrum-ground" d="M-30 23h60" />
-        <path
-          data-part="fulcrum-hatch"
-          d="M-22 23l-7 7M-13 23l-7 7M-4 23l-7 7M5 23l-7 7M14 23l-7 7M23 23l-7 7"
-        />
-        <text
-          className="font-bold tracking-[-0.035em]"
-          fontSize={text.valueSize}
-          ref={parts.figure}
-          textAnchor="middle"
-          y={text.valueY}
-        >
-          <tspan ref={parts.value} />
-          <tspan
-            className="tracking-normal"
-            dx={text.unitDx}
-            fontSize={text.unitSize}
+    <>
+      <svg
+        aria-label={label}
+        className="block overflow-visible"
+        height={layout.height}
+        role="img"
+        viewBox={`0 0 ${layout.width} ${layout.height}`}
+        width={layout.width}
+      >
+        <g ref={parts.tilt}>
+          {bar}
+          <HeroDots
+            count={count}
+            dots={dots}
+            groupRef={parts.dots}
+            pick={pick}
+            setPick={setPick}
+          />
+        </g>
+        <g ref={parts.fulcrum}>
+          <path data-part="fulcrum-body" d="M0 0l13 22h-26z" />
+          <path data-part="fulcrum-ground" d="M-30 23h60" />
+          <path
+            data-part="fulcrum-hatch"
+            d="M-22 23l-7 7M-13 23l-7 7M-4 23l-7 7M5 23l-7 7M14 23l-7 7M23 23l-7 7"
+          />
+          <text
+            className="font-bold tracking-[-0.035em]"
+            fontSize={text.valueSize}
+            ref={parts.figure}
+            textAnchor="middle"
+            y={text.valueY}
           >
-            P.
-          </tspan>
-        </text>
-        <text
-          className="fill-ink-soft"
-          fontSize={text.equivSize}
-          ref={parts.equiv}
-          textAnchor="middle"
-          y={text.equivY}
-        />
-      </g>
-    </svg>
+            <tspan ref={parts.value} />
+            <tspan
+              className="tracking-normal"
+              dx={text.unitDx}
+              fontSize={text.unitSize}
+            >
+              P.
+            </tspan>
+          </text>
+          <text
+            className="fill-ink-soft"
+            fontSize={text.equivSize}
+            ref={parts.equiv}
+            textAnchor="middle"
+            y={text.equivY}
+          />
+        </g>
+      </svg>
+      {/* The canvas only draws what the figure's image already tells, so assistive technology skips it. */}
+      <div aria-hidden={true} className="pointer-events-none absolute inset-0">
+        <canvas className="absolute" ref={parts.canvas} />
+      </div>
+    </>
   );
 };
 
 /**
  * The hero of the Übersicht: every Note as a dot on the bar, piled over its
  * Notenpunkt, and the fulcrum under the Gesamtschnitt. A dot's area is the
- * Note's share of the Gesamtschnitt, so the fulcrum stands where the dots
- * balance. On a phone the bar runs from edge to edge of the screen.
+ * Note's share of the Gesamtschnitt of the day shown, so the fulcrum stands
+ * where their shares balance. On a phone the bar runs from edge to edge of the screen.
  */
 export const HeroFigure = (props: HeroFigureProps) => {
   const hostRef = useRef<HTMLDivElement>(null);
   const width = useHostWidth(hostRef);
   return (
-    <div className="-mx-4 desk:mx-0 min-w-0" ref={hostRef}>
+    // On a phone the figure spans the screen, and the canvas's margin beyond it must not let the page scroll sideways.
+    <div
+      className="relative -mx-4 desk:mx-0 min-w-0 max-desk:overflow-x-clip"
+      ref={hostRef}
+    >
       {width === null ? null : <HeroSvg {...props} width={width} />}
     </div>
   );
