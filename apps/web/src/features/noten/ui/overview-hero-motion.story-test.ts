@@ -1,63 +1,133 @@
 import { expect, test as it } from '@playwright/test';
 
-/** How the dots of the Übersicht's hero move when the day the Verlauf shows changes. */
+/**
+ * How the canvas of the Übersicht's hero draws its dots. How a dot moves
+ * over time is tested without the page, in hero-dots-model.test.ts.
+ */
 const story = 'features/noten/ui/overview-hero/Verlauf';
 
-const fixture = {
-  noten: 12,
-  /** Milliseconds into a dot's landing, while it still fades in. */
-  fadingAt: 20,
-  /** Milliseconds after which a dot has finished the rest of its fade. */
-  fadedAt: 200,
-  /** How many times slower than a desktop a phone works, as Chrome slows the page down. */
-  slowPhone: 4,
-} as const;
+const opaque = 255;
+/** The second and third Note, as `slice` takes them. */
+const arrivedThird = 3;
 
-const dot = '[data-part="hero-dot"]';
+type Centre = {
+  readonly fach: string | null;
+  readonly away: boolean;
+  /** How strongly the canvas shows the dot at the centre of its circle, from 0 to 255. */
+  readonly alpha: number;
+};
 
-it('lässt einen Punkt weiter einblenden, wenn die nächste Note landet, bevor er ganz zu sehen ist', async ({
+/**
+ * Which canvas is read: the one seen `now`; with `keep`, the one seen in the
+ * second frame after the Verlauf's day next changes is kept, and nothing is
+ * read; `kept` reads that one, if it has been kept yet.
+ */
+type Moment = 'now' | 'keep' | 'kept';
+
+/** Tells how the canvas shows each dot at the centre of its circle, read where the circle is now. */
+const centres = (root: Element, moment: Moment): Promise<Array<Centre>> => {
+  const canvas = root.querySelector('canvas');
+  const kept = root as Element & { kept?: ImageData };
+  const read = (image: ImageData | undefined): Array<Centre> => {
+    if (canvas === null || image === undefined) {
+      return [];
+    }
+    const box = canvas.getBoundingClientRect();
+    return [...root.querySelectorAll('[data-part="hero-dots"] > circle')].map(
+      (circle) => {
+        const at = circle.getBoundingClientRect();
+        const x = Math.floor(
+          ((at.left + at.width / 2 - box.left) * canvas.width) / box.width,
+        );
+        const y = Math.floor(
+          ((at.top + at.height / 2 - box.top) * canvas.height) / box.height,
+        );
+        const channels = 4;
+        return {
+          fach: circle.getAttribute('data-fach'),
+          away: circle.hasAttribute('data-away'),
+          alpha:
+            image.data[(y * image.width + x) * channels + channels - 1] ?? 0,
+        };
+      },
+    );
+  };
+  const snapshot = () =>
+    canvas?.getContext('2d')?.getImageData(0, 0, canvas.width, canvas.height);
+  if (moment === 'now') {
+    return Promise.resolve(read(snapshot()));
+  }
+  if (moment === 'kept') {
+    return Promise.resolve(read(kept.kept));
+  }
+  kept.kept = undefined;
+  root.querySelector('input[type="range"]')?.addEventListener(
+    'input',
+    () =>
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          kept.kept = snapshot();
+        }),
+      ),
+    { once: true },
+  );
+  return Promise.resolve([]);
+};
+
+/** The moments, typed as such, for `evaluate` to pass on. */
+const at = {
+  now: 'now',
+  keep: 'keep',
+  kept: 'kept',
+} as const satisfies Record<Moment, Moment>;
+
+/** Reads the canvas kept after the day changed, once it has been kept. */
+const keptOf = async (read: () => Promise<ReadonlyArray<Centre>>) => {
+  await expect.poll(async () => (await read()).length).toBeGreaterThan(0);
+  return read();
+};
+
+const shown = (all: ReadonlyArray<Centre>) => all.filter((dot) => !dot.away);
+
+it('zeichnet jeden Punkt dort, wo man auf ihn zeigen kann', async ({
   mount,
   page,
 }) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   const component = await mount(story);
-  const slider = component.getByRole('slider');
-  const first = component.locator(dot).first();
-  // Holds the first dot's animations at `time` and tells the opacity it is seen with.
-  const holdAt = (time: number) =>
-    first.evaluate((node, at) => {
-      for (const animation of node.getAnimations()) {
-        if (!(animation instanceof CSSTransition)) {
-          animation.pause();
-          animation.currentTime = at;
-        }
-      }
-      return Number(getComputedStyle(node).opacity);
-    }, time);
 
-  await slider.focus();
-  await page.keyboard.press('Home');
-  await page.keyboard.press('ArrowRight');
-  await expect(slider).toHaveValue('1');
-  const fading = await holdAt(fixture.fadingAt);
-  expect(fading).toBeLessThan(1);
-
-  // The first dot's landing is held, so a landing that started over would show at once.
-  await page.keyboard.press('ArrowRight');
-  await expect(slider).toHaveValue('2');
-  expect(
-    await first.evaluate((node) => Number(getComputedStyle(node).opacity)),
-  ).toBeCloseTo(fading, 2);
-  await page.keyboard.press('Home');
-  await expect(slider).toHaveValue('0');
-  // The dot leaves from the opacity it was seen with and fades out to the stylesheet's.
-  expect(await holdAt(0)).toBeCloseTo(fading, 2);
-  await holdAt(fixture.fadedAt);
   await expect
-    .poll(() =>
-      first.evaluate((node) => Number(getComputedStyle(node).opacity)),
+    .poll(async () =>
+      shown(await component.evaluate(centres, at.now)).map((dot) => dot.alpha),
     )
-    .toBe(0);
+    .toEqual(Array.from({ length: 12 }, () => opaque));
+});
+
+it('lässt die Noten der anderen Fächer zurücktreten, während auf einen Punkt gezeigt wird', async ({
+  mount,
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const component = await mount(story);
+  const deutsch = component.locator(
+    '[data-part="hero-dot"][data-fach="deutsch"]',
+  );
+
+  await deutsch.last().hover();
+  await expect
+    .poll(async () => {
+      const dots = shown(await component.evaluate(centres, at.now));
+      const others = dots.filter((dot) => dot.fach !== 'deutsch');
+      return {
+        deutsch: dots.every(
+          (dot) => dot.fach !== 'deutsch' || dot.alpha === opaque,
+        ),
+        others:
+          others.length > 0 &&
+          others.every((dot) => dot.alpha > 0 && dot.alpha < opaque / 2),
+      };
+    })
+    .toEqual({ deutsch: true, others: true });
 });
 
 it('lässt einen Punkt nicht weiter landen, wenn die Bewegung mitten im Landen abgeschaltet wird', async ({
@@ -67,99 +137,29 @@ it('lässt einen Punkt nicht weiter landen, wenn die Bewegung mitten im Landen a
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   const component = await mount(story);
   const slider = component.getByRole('slider');
-  const first = component.locator(dot).first();
-  // The animations of the first dot, other than the stylesheet's transitions.
-  const landing = () =>
-    first.evaluate(
-      (node) =>
-        node
-          .getAnimations()
-          .filter((animation) => !(animation instanceof CSSTransition)).length,
-    );
 
   await slider.focus();
   await page.keyboard.press('Home');
-  // The first dot's landing is held as soon as it starts, however slow the test runs.
-  await first.evaluate((node) => {
-    const animate = node.animate.bind(node);
-    Object.assign(node, {
-      animate: (...args: Parameters<Element['animate']>) => {
-        const animation = animate(...args);
-        animation.pause();
-        return animation;
-      },
-    });
-  });
+  await expect(slider).toHaveValue('0');
+  // With motion, the first Note is still on its way in the second frame after it arrives.
+  await component.evaluate(centres, at.keep);
   await page.keyboard.press('ArrowRight');
-  await expect(slider).toHaveValue('1');
-  expect(await landing()).toBeGreaterThan(0);
+  await expect
+    .poll(async () => (await component.evaluate(centres, at.now))[0]?.alpha)
+    .toBe(opaque);
+  expect(
+    (await keptOf(() => component.evaluate(centres, at.kept)))[0]?.alpha,
+  ).toBeLessThan(opaque);
 
+  // The second Note is still landing when motion is turned off: it is put at its place at once, as the third is.
+  await page.keyboard.press('ArrowRight');
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  await component.evaluate(centres, at.keep);
   await page.keyboard.press('ArrowRight');
-  await expect(slider).toHaveValue('2');
-  expect(await landing()).toBe(0);
-});
-
-it('zieht einen Punkt auf dem Weg zu seinem Platz nie größer, als ein Punkt sein kann', async ({
-  mount,
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  const component = await mount(story);
-  const slider = component.getByRole('slider');
-  const geometry = () =>
-    component
-      .locator(dot)
-      .evaluateAll((nodes) =>
-        nodes
-          .map((node) =>
-            ['cx', 'cy', 'r'].map((name) => node.getAttribute(name)).join(),
-          )
-          .join(' '),
-      );
-  const today = await geometry();
-  // Alone, the first Note is the whole Schnitt, so it has the radius of the heaviest dot on any day.
-  await slider.focus();
-  await page.keyboard.press('Home');
-  await page.keyboard.press('ArrowRight');
-  await expect(slider).toHaveValue('1');
-  const largest = Number(
-    await component.locator(dot).first().getAttribute('r'),
-  );
-  // On a slow phone a frame begins well before the day it draws was chosen.
-  const client = await page.context().newCDPSession(page);
-  await client.send('Emulation.setCPUThrottlingRate', {
-    rate: fixture.slowPhone,
-  });
-  try {
-    await page.evaluate(() => {
-      const record = { largest: 0 };
-      Object.assign(globalThis, { record });
-      const look = () => {
-        for (const node of document.querySelectorAll(
-          '[data-part="hero-dots"] circle',
-        )) {
-          record.largest = Math.max(
-            record.largest,
-            Number(node.getAttribute('r')),
-          );
-        }
-        requestAnimationFrame(look);
-      };
-      requestAnimationFrame(look);
-    });
-    for (let step = 1; step < fixture.noten; step += 1) {
-      // biome-ignore lint/performance/noAwaitInLoops: The days must follow each other, as they do when a key is held.
-      await page.keyboard.press('ArrowRight');
-    }
-    await expect(slider).toHaveValue(`${fixture.noten}`);
-    // Back on today, every dot comes to rest exactly where it was.
-    await expect.poll(geometry).toBe(today);
-    const seen = await page.evaluate(
-      () => (globalThis as unknown as { record: { largest: number } }).record,
-    );
-    expect(seen.largest).toBeLessThanOrEqual(largest);
-  } finally {
-    await client.send('Emulation.setCPUThrottlingRate', { rate: 1 });
-  }
+  await expect(slider).toHaveValue('3');
+  expect(
+    (await keptOf(() => component.evaluate(centres, at.kept)))
+      .slice(1, arrivedThird)
+      .map((dot) => dot.alpha),
+  ).toEqual([opaque, opaque]);
 });

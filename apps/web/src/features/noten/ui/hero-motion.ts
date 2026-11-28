@@ -16,8 +16,10 @@ import {
 } from '#/shared/ui/ruler/balance.ts';
 import { tenths } from '#/shared/ui/ruler/geometry.ts';
 import { punkteScale } from '#/shared/ui/ruler/scale.ts';
-import { type Arrival, createDotsMotion } from './hero-dots-motion.ts';
+import type { Arrival } from './hero-dots-model.ts';
+import { createDotsMotion, type DotsMotion } from './hero-dots-motion.ts';
 import type { HeroLayout } from './hero-layout.ts';
+import type { HeroDotInfo } from './hero-model.ts';
 
 /**
  * What moves in the hero. React draws the figure; where the fulcrum stands,
@@ -35,8 +37,10 @@ export type HeroParts = {
   readonly figure: RefObject<SVGTextElement | null>;
   readonly value: RefObject<SVGTSpanElement | null>;
   readonly equiv: RefObject<SVGTextElement | null>;
-  /** The group whose children are the dots, in the order of the Noten. */
+  /** The group whose children are the dots' circles, in the order of the Noten: unseen, they are what the pointer finds. */
   readonly dots: RefObject<SVGGElement | null>;
+  /** Where the dots are drawn. */
+  readonly canvas: RefObject<HTMLCanvasElement | null>;
 };
 
 export const useHeroParts = (): HeroParts => {
@@ -46,6 +50,7 @@ export const useHeroParts = (): HeroParts => {
   const valueRef = useRef<SVGTSpanElement>(null);
   const equivRef = useRef<SVGTextElement>(null);
   const dotsRef = useRef<SVGGElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   return useMemo(
     () => ({
       tilt: tiltRef,
@@ -54,6 +59,7 @@ export const useHeroParts = (): HeroParts => {
       value: valueRef,
       equiv: equivRef,
       dots: dotsRef,
+      canvas: canvasRef,
     }),
     [],
   );
@@ -157,6 +163,7 @@ const printsAsAtRest = (notenpunkte: number, schnitt: number | null): boolean =>
 const paintHero = (
   parts: HeroParts,
   frame: Frame,
+  dots: DotsMotion,
   [pos, tilt, resting]: Parameters<BalancePaint>,
 ): void => {
   const fulcrum = parts.fulcrum.current;
@@ -167,6 +174,7 @@ const paintHero = (
   if (pos === null) {
     fulcrum.setAttribute('visibility', 'hidden');
     tiltLayer.removeAttribute('transform');
+    dots.lean(null);
     return;
   }
   const { layout } = frame;
@@ -174,13 +182,13 @@ const paintHero = (
   const pivotY = layout.beamY + layout.beam;
   fulcrum.removeAttribute('visibility');
   fulcrum.setAttribute('transform', `translate(${x} ${pivotY})`);
-  if (tilt === 0) {
+  const degrees = Number(tilt.toFixed(text.tiltDigits));
+  if (degrees === 0) {
     tiltLayer.removeAttribute('transform');
+    dots.lean(null);
   } else {
-    tiltLayer.setAttribute(
-      'transform',
-      `rotate(${tilt.toFixed(text.tiltDigits)} ${x} ${pivotY})`,
-    );
+    tiltLayer.setAttribute('transform', `rotate(${degrees} ${x} ${pivotY})`);
+    dots.lean({ degrees, x, y: pivotY });
   }
   const notenpunkte = punkteScale.valueOf(pos);
   const format =
@@ -203,6 +211,7 @@ export const useHeroMotion = ({
   dots: drawing,
   layout,
   parts,
+  pick,
   schnitt,
 }: {
   readonly arrival: Arrival;
@@ -210,10 +219,12 @@ export const useHeroMotion = ({
   readonly captionRef: RefObject<HTMLElement | null>;
   /** How many Noten lie on the bar. */
   readonly count: number;
-  /** What React draws the dots from: when it changes, they are drawn anew. */
-  readonly dots: unknown;
+  /** The dots React draws: when they change, they are drawn anew. */
+  readonly dots: ReadonlyArray<HeroDotInfo>;
   readonly layout: HeroLayout;
   readonly parts: HeroParts;
+  /** The Fach whose Noten are picked out, if any. */
+  readonly pick: string | null;
   /** The Gesamtschnitt of the Noten on the bar, in Notenpunkte. */
   readonly schnitt: number | null;
 }): void => {
@@ -222,15 +233,15 @@ export const useHeroMotion = ({
     room: { from: 0, to: layout.width },
     schnitt,
   });
+  const [dots] = useState(createDotsMotion);
+  useEffect(() => dots.stop, [dots]);
   const balance = useBalance(balanceConfigs.hero, (...frame) =>
-    paintHero(parts, frameRef.current, frame),
+    paintHero(parts, frameRef.current, dots, frame),
   );
   const seenRef = useRef<{
     readonly count: number;
     readonly width: number;
   } | null>(null);
-  const [dots] = useState(createDotsMotion);
-  useEffect(() => dots.stop, [dots]);
 
   useLayoutEffect(() => {
     const before = seenRef.current;
@@ -245,13 +256,17 @@ export const useHeroMotion = ({
         ? roomBeside(captionRef.current, parts.tilt.current, layout.width)
         : frameRef.current.room,
     };
-    dots.show(parts.dots.current, layout, {
-      drawing,
-      was: before?.count ?? count,
-      count,
-      arrival,
-      animate: !(still || prefersReducedMotion()),
-    });
+    dots.show(
+      { dots: parts.dots.current, canvas: parts.canvas.current },
+      layout,
+      {
+        drawing,
+        was: before?.count ?? count,
+        count,
+        arrival,
+        animate: !(still || prefersReducedMotion()),
+      },
+    );
     balance.set(schnitt === null ? null : punkteScale.unitOf(schnitt), {
       immediate: still,
     });
@@ -266,6 +281,10 @@ export const useHeroMotion = ({
     parts,
     schnitt,
   ]);
+
+  useLayoutEffect(() => {
+    dots.pick(pick, !prefersReducedMotion());
+  }, [dots, pick]);
 
   // The figure is measured to place it; once the font has loaded it is wider.
   useEffect(() => {

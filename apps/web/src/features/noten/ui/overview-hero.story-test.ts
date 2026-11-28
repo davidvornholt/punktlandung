@@ -99,7 +99,9 @@ it('behält die Höhe der Figur, während die Zeit zurückgedreht wird', async (
   await page.keyboard.press('ArrowRight');
   await expect(slider).toHaveValue('1');
   // Alone, the first Note is the whole Schnitt, so its dot is larger than today.
-  expect(Number(await first.getAttribute('r'))).toBeGreaterThan(radiusToday);
+  await expect
+    .poll(async () => Number(await first.getAttribute('r')))
+    .toBeGreaterThan(radiusToday);
   await expect(figure).toHaveAttribute('height', height ?? '');
 });
 

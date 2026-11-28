@@ -1,16 +1,17 @@
 /*
- * The dots of the hero on the Übersicht. A dot's colour is its Halbjahr, and
- * whether it shows depends on the state of the group around it, which
- * utilities in the markup would hide. The legend draws the same dots.
+ * The dots of the hero on the Übersicht. A dot's colour is its Halbjahr. The
+ * legend draws the same dots; the hero's own circles are not seen, a canvas
+ * draws them in these colours (hero-dots-canvas.ts), but the pointer finds them.
  */
 
 @layer components {
   [data-part="hero-dot"] {
     stroke: var(--pl-stratum-edge);
     stroke-width: 0.75;
-    transition: opacity 0.18s;
-    transform-box: fill-box;
-    transform-origin: center;
+  }
+
+  [data-part="hero-dots"] {
+    opacity: 0;
   }
 
   /* Older Halbjahre are ink that has faded: the further back, the paler. */
@@ -55,13 +56,6 @@
 
   /* A Note that had not been written on the day the Verlauf is turned back to. */
   [data-part="hero-dot"][data-away] {
-    opacity: 0;
     pointer-events: none;
-  }
-
-  /* Pointing at a Note picks out every Note of its Fach: the others step back. */
-  [data-part="hero-dots"][data-pick]
-  [data-part="hero-dot"]:not([data-picked], [data-away]) {
-    opacity: 0.2;
   }
 }

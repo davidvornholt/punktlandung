@@ -4,7 +4,7 @@ import { buttonClass } from '#/shared/ui/form-classes.ts';
 import { buttonIconSize, iconStroke } from '#/shared/ui/icon.ts';
 import { flag } from '#/shared/ui/ruler/disc-look.ts';
 import type { TrendEntry } from '../services/trend-calculation.ts';
-import type { Arrival } from './hero-dots-motion.ts';
+import type { Arrival } from './hero-dots-model.ts';
 import { HeroFigure } from './hero-figure.tsx';
 import {
   type HeroHalbjahr,
