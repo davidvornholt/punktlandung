@@ -324,5 +324,6 @@ it('zeichnet die Punkte scharf, wenn das Fenster auf einen dichteren Bildschirm 
     await expect(canvas).toHaveAttribute('width', `${width * 2}`);
   } finally {
     await client.send('Emulation.clearDeviceMetricsOverride');
+    await client.detach();
   }
 });
