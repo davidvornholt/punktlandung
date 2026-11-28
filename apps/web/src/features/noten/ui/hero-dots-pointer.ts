@@ -146,12 +146,6 @@ export const createPointing = (dots: PointedDots): Pointing => {
     pointer = { x: event.clientX, y: event.clientY };
     follow();
   };
-  // A lifted finger is nowhere, unlike a mouse whose button was let go.
-  const onPointerUp = (event: PointerEvent): void => {
-    if (event.pointerType === 'touch') {
-      pointer = null;
-    }
-  };
   // Whatever the page was told the pointer went over, by the browser or by `tell`.
   const onPointerOver = (event: PointerEvent): void => {
     const index =
@@ -168,6 +162,7 @@ export const createPointing = (dots: PointedDots): Pointing => {
     }
     pointed = index < 0 ? null : index;
   };
+  // Also when a finger lifts or the browser takes it over to scroll: the browser then sends `pointerleave`.
   const onPointerLeave = (event: PointerEvent): void => {
     pointer = null;
     pointed = null;
@@ -200,8 +195,6 @@ export const createPointing = (dots: PointedDots): Pointing => {
         const options = { passive: true, signal: controller.signal };
         figure.addEventListener('pointerdown', onPointerAt, options);
         figure.addEventListener('pointermove', onPointerAt, options);
-        figure.addEventListener('pointerup', onPointerUp, options);
-        figure.addEventListener('pointercancel', onPointerUp, options);
         figure.addEventListener('pointerover', onPointerOver, options);
         figure.addEventListener('pointerleave', onPointerLeave, options);
         watching = { figure, stop: controller };
