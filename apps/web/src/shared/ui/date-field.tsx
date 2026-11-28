@@ -174,7 +174,7 @@ const Calendar = ({
         {weekdayHeads.map((weekday) => (
           <span
             aria-hidden="true"
-            className="grid h-[26px] place-items-center text-ink-soft text-xs @max-[14rem]:text-[min(0.75rem,8cqi)]"
+            className="grid h-[26px] place-items-center @max-[14rem]:text-[min(0.75rem,8cqi)] text-ink-soft text-xs"
             key={weekday}
           >
             {weekday}
