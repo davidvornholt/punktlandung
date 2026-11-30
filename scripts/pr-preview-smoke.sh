@@ -23,7 +23,8 @@ host_constraints=(
 )
 
 run_once() {
-  docker run --rm --network host "${host_constraints[@]}" --memory=384m \
+  docker run --rm --network host "${host_constraints[@]}" \
+    --memory=384m --cpus=0.5 \
     --env DATABASE_URL="$PR_PREVIEW_DATABASE_URL" --env HOME=/tmp \
     "$PR_PREVIEW_MIGRATION_IMAGE" "$@"
 }
@@ -39,48 +40,87 @@ for expected in 'Beispieldaten angelegt' 'bereits App-Daten'; do
   grep --quiet --fixed-strings "$expected" <<<"$output"
 done
 
-port=3000
+# The app publishes its port to a loopback port Docker picks, so it can't
+# collide with anything else on the runner. Off the host network it reaches
+# the scratch database, which listens on every host address, through the
+# Docker host gateway. --no-healthcheck keeps Docker from running the image's
+# health check beside the probe below.
+case $PR_PREVIEW_DATABASE_URL in
+  *@127.0.0.1:*) ;;
+  *)
+    echo "::error::Expected the scratch database on 127.0.0.1, got another address"
+    exit 1
+    ;;
+esac
+app_database_url=${PR_PREVIEW_DATABASE_URL/@127.0.0.1:/@host.docker.internal:}
+container_port=3000
 container=pr-preview-smoke-app
+fail() {
+  echo "::error::$1"
+  docker logs "$container" || true
+  exit 1
+}
 trap 'docker rm --force "$container" >/dev/null 2>&1 || true' EXIT
-docker run --detach --name "$container" --network host \
-  "${host_constraints[@]}" --memory=768m \
+docker run --detach --name "$container" \
+  --add-host=host.docker.internal:host-gateway \
+  --publish "127.0.0.1::$container_port" \
+  --no-healthcheck \
+  "${host_constraints[@]}" --memory=768m --cpus=0.75 \
   --env HOME=/tmp \
   --env NODE_ENV=production \
-  --env PORT="$port" \
-  --env DATABASE_URL="$PR_PREVIEW_DATABASE_URL" \
+  --env PORT="$container_port" \
+  --env DATABASE_URL="$app_database_url" \
   --env BETTER_AUTH_SECRET=0000000000000000000000000000000000000000000000000000000000000000 \
   --env BETTER_AUTH_URL="$PR_PREVIEW_URL" \
   --env GITHUB_CLIENT_ID=preview-inert \
   --env GITHUB_CLIENT_SECRET=preview-inert \
   --env GITHUB_ALLOWED_ACCOUNT_ID=1 \
   "$PR_PREVIEW_APP_IMAGE" >/dev/null
+address=$(docker port "$container" "$container_port/tcp" | grep --max-count=1 '^127\.0\.0\.1:') ||
+  fail "Docker published no loopback port for the preview app, which may have stopped"
+base_url="http://$address"
+
+# Every request is bounded by what is left of the one-minute deadline.
+deadline=$((SECONDS + 60))
+remaining() {
+  local left=$((deadline - SECONDS))
+  if [ "$left" -le 0 ]; then
+    return 1
+  fi
+  if [ "$left" -gt 5 ]; then
+    left=5
+  fi
+  echo "$left"
+}
 
 response=
-for _ in $(seq 1 120); do
-  if response=$(curl --fail --silent --show-error "http://127.0.0.1:$port/api/healthz" 2>/dev/null); then
-    break
-  fi
+while :; do
   if [ "$(docker inspect "$container" --format '{{.State.Running}}')" != true ]; then
+    fail "The preview app stopped before it became healthy"
+  fi
+  max_time=$(remaining) || fail "The preview app didn't answer /api/healthz within a minute"
+  if response=$(curl --fail --silent --show-error --max-time "$max_time" \
+    "$base_url/api/healthz" 2>/dev/null); then
     break
   fi
   sleep 0.25
 done
-if [ "$(jq -r .status <<<"${response:-null}" 2>/dev/null)" != ok ]; then
-  echo "::error::The preview app did not report a healthy /api/healthz"
-  docker logs "$container" || true
-  exit 1
+if [ "$(jq -r .status <<<"$response" 2>/dev/null)" != ok ]; then
+  fail "The preview app answered /api/healthz without status ok"
 fi
 
 # The sign-in redirect must send GitHub back to the preview's own HTTPS
 # callback, which the preview OAuth app accepts for every preview host.
 host=${PR_PREVIEW_URL#https://}
-callback=$(curl --fail --silent --show-error \
+max_time=$(remaining) || fail "No time was left to check the sign-in redirect"
+callback=$(curl --fail --silent --show-error --max-time "$max_time" \
   -H 'Content-Type: application/json' \
   -H "Origin: $PR_PREVIEW_URL" \
   -H "Host: $host" \
   --data '{"provider":"github","callbackURL":"/"}' \
-  "http://127.0.0.1:$port/api/auth/sign-in/social")
+  "$base_url/api/auth/sign-in/social") || fail "The sign-in request failed"
 jq --exit-status --arg callback "$PR_PREVIEW_URL/api/auth/callback/github" \
   '.url | select(startswith("https://github.com/login/oauth/authorize?"))
     | split("?")[1] | split("&") | map(select(startswith("redirect_uri=")))
-    | . == ["redirect_uri=" + ($callback | @uri)]' <<<"$callback" >/dev/null
+    | . == ["redirect_uri=" + ($callback | @uri)]' <<<"$callback" >/dev/null ||
+  fail "The sign-in redirect doesn't name the preview's own callback"
