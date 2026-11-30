@@ -119,7 +119,9 @@ describe('production release and roll back', () => {
     );
 
     const moveMainStep = releaseJob.slice(
-      releaseJob.indexOf('      - name: Point the main tag at the released image\n'),
+      releaseJob.indexOf(
+        '      - name: Point the main tag at the released image\n',
+      ),
     );
 
     expect(moveMainStep).toStartWith(
