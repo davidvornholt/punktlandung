@@ -118,8 +118,15 @@ describe('production release and roll back', () => {
       'Point the main tag at the released image',
     );
 
-    expect(releaseJob).toContain(
-      "if: steps.release.outputs.result == 'released' || steps.release.outputs.result == 'unchanged'",
+    const moveMainStep = releaseJob.slice(
+      releaseJob.indexOf('      - name: Point the main tag at the released image\n'),
+    );
+
+    expect(moveMainStep).toStartWith(
+      [
+        '      - name: Point the main tag at the released image',
+        "        if: steps.release.outputs.result == 'released' || steps.release.outputs.result == 'unchanged'",
+      ].join('\n'),
     );
     expect(moveMain).toContain(
       'test "$(jq -er .punktlandung.digest <<<"$APPS_JSON")" = "$BUILD_DIGEST"',

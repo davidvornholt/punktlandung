@@ -33,12 +33,14 @@ esac
 # The scratch database URL names a superuser, which only does what prod-2's
 # host does before it migrates: create the preview's owner login, which can't
 # create roles or databases, its database, and the NOLOGIN role the
-# migrations grant read access to. The statements run one at a time, because
-# CREATE DATABASE can't run in the transaction of a multi-statement query.
+# migrations grant read access to. prod-2 also stops every statement after 60
+# seconds. The statements run one at a time, because CREATE DATABASE can't run
+# in the transaction of a multi-statement query.
 owner=pr_preview_0
 docker run --rm --network host "${host_constraints[@]}" \
   --env ADMIN_URL="$PR_PREVIEW_DATABASE_URL" --env HOME=/tmp \
   --env SETUP_STATEMENTS="CREATE ROLE $owner LOGIN PASSWORD 'preview' CONNECTION LIMIT 8
+ALTER ROLE $owner SET statement_timeout = '60s'
 CREATE DATABASE $owner OWNER $owner
 CREATE ROLE punktlandung_agent NOLOGIN" \
   "$PR_PREVIEW_APP_IMAGE" bun -e '
@@ -50,21 +52,28 @@ CREATE ROLE punktlandung_agent NOLOGIN" \
   '
 owner_url="postgresql://$owner:preview@127.0.0.1:5432/$owner"
 
-# prod-2 migrates and seeds in the app image, so this does too.
+oneshot=pr-preview-smoke-oneshot
+container=pr-preview-smoke-app
+trap 'docker rm --force "$oneshot" "$container" >/dev/null 2>&1 || true' EXIT
+
+# prod-2 migrates and seeds in the app image within the same deadlines, so
+# this does too. docker run passes timeout's SIGTERM on to the container.
 run_once() {
-  docker run --rm --network host "${host_constraints[@]}" \
+  local seconds=$1
+  shift
+  docker rm --force "$oneshot" >/dev/null 2>&1 || true
+  timeout --signal=TERM --kill-after=15s "$seconds" \
+    docker run --rm --name "$oneshot" --network host "${host_constraints[@]}" \
     --memory=384m --cpus=0.5 \
     --env DATABASE_URL="$owner_url" --env HOME=/tmp \
     "$PR_PREVIEW_APP_IMAGE" "$@"
 }
 
-for _ in 1 2; do
-  run_once bun run db:migrate:deploy
-done
-
-# The first seed fills the empty database, and the second must leave it alone.
+# Each deploy migrates and then seeds, and each redeploy does both again. The
+# first seed fills the empty database, and the second must leave it alone.
 for expected in 'Beispieldaten angelegt' 'bereits App-Daten'; do
-  output=$(run_once bun run db:seed:preview)
+  run_once 300s bun run db:migrate:deploy
+  output=$(run_once 120s bun run db:seed:preview)
   printf '%s\n' "$output"
   grep --quiet --fixed-strings "$expected" <<<"$output"
 done
@@ -76,13 +85,11 @@ done
 # health check beside the probe below.
 app_database_url=${owner_url/@127.0.0.1:/@host.docker.internal:}
 container_port=3000
-container=pr-preview-smoke-app
 fail() {
   echo "::error::$1"
   docker logs "$container" || true
   exit 1
 }
-trap 'docker rm --force "$container" >/dev/null 2>&1 || true' EXIT
 docker run --detach --name "$container" \
   --add-host=host.docker.internal:host-gateway \
   --publish "127.0.0.1::$container_port" \
