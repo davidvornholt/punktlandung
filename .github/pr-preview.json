@@ -1,0 +1,19 @@
+{
+  "domain": "pr.punktlandung.vornholt.online",
+  "healthPath": "/api/healthz",
+  "host": {
+    "name": "prod-2.vornholt.online",
+    "user": "root",
+    "publicKey": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEe7jd+PpknaqQa1bnv236kSSlWmEdwdK2HZ8eOJUGsn"
+  },
+  "deployKey": {
+    "file": "secrets/pr-preview.yaml",
+    "path": "ci.ssh_private_key",
+    "fingerprint": "SHA256:i1JoWMfl1DrRtODYhyUbDuQNt9Y9hxMHd5OfRnu16qE"
+  },
+  "platform": "linux/amd64",
+  "label": "io.personal-infra.punktlandung-preview",
+  "cache": "ghcr.io/davidvornholt/punktlandung:buildcache",
+  "image": { "dockerfile": "Dockerfile", "context": "." },
+  "smoke": { "script": "scripts/pr-preview-smoke.sh", "postgres": true }
+}
