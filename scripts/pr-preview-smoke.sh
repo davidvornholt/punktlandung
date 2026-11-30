@@ -3,8 +3,8 @@
 # .github/pr-preview.json. It runs the preview image the way prod-2's preview
 # engine does: migrations and the sample-data seed as one-shot containers with
 # only DATABASE_URL and HOME, then the app, all under a preview UID on a
-# read-only root. Every redeploy runs migrations and the seed again, so both
-# run twice here.
+# read-only root and as the preview's database owner, which is no superuser.
+# Every redeploy runs migrations and the seed again, so both run twice here.
 set -euo pipefail
 
 : "${PR_PREVIEW_APP_IMAGE:?}"
@@ -22,11 +22,39 @@ host_constraints=(
   --pids-limit=128
 )
 
+case $PR_PREVIEW_DATABASE_URL in
+  postgresql://*@127.0.0.1:5432/*) ;;
+  *)
+    echo "::error::Expected the scratch database at 127.0.0.1:5432"
+    exit 1
+    ;;
+esac
+
+# The scratch database URL names a superuser, which only does what prod-2's
+# host does before it migrates: create the preview's owner login, which can't
+# create roles or databases, its database, and the NOLOGIN role the
+# migrations grant read access to. The statements run one at a time, because
+# CREATE DATABASE can't run in the transaction of a multi-statement query.
+owner=pr_preview_0
+docker run --rm --network host "${host_constraints[@]}" \
+  --env ADMIN_URL="$PR_PREVIEW_DATABASE_URL" --env HOME=/tmp \
+  --env SETUP_STATEMENTS="CREATE ROLE $owner LOGIN PASSWORD 'preview' CONNECTION LIMIT 8
+CREATE DATABASE $owner OWNER $owner
+CREATE ROLE punktlandung_agent NOLOGIN" \
+  "$PR_PREVIEW_APP_IMAGE" bun -e '
+    const sql = new Bun.SQL(process.env.ADMIN_URL);
+    for (const statement of process.env.SETUP_STATEMENTS.split("\n")) {
+      await sql.unsafe(statement);
+    }
+    await sql.close();
+  '
+owner_url="postgresql://$owner:preview@127.0.0.1:5432/$owner"
+
 # prod-2 migrates and seeds in the app image, so this does too.
 run_once() {
   docker run --rm --network host "${host_constraints[@]}" \
     --memory=384m --cpus=0.5 \
-    --env DATABASE_URL="$PR_PREVIEW_DATABASE_URL" --env HOME=/tmp \
+    --env DATABASE_URL="$owner_url" --env HOME=/tmp \
     "$PR_PREVIEW_APP_IMAGE" "$@"
 }
 
@@ -46,14 +74,7 @@ done
 # the scratch database, which listens on every host address, through the
 # Docker host gateway. --no-healthcheck keeps Docker from running the image's
 # health check beside the probe below.
-case $PR_PREVIEW_DATABASE_URL in
-  *@127.0.0.1:*) ;;
-  *)
-    echo "::error::Expected the scratch database on 127.0.0.1, got another address"
-    exit 1
-    ;;
-esac
-app_database_url=${PR_PREVIEW_DATABASE_URL/@127.0.0.1:/@host.docker.internal:}
+app_database_url=${owner_url/@127.0.0.1:/@host.docker.internal:}
 container_port=3000
 container=pr-preview-smoke-app
 fail() {
