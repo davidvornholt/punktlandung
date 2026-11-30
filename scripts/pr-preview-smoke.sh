@@ -7,7 +7,7 @@
 # run twice here.
 set -euo pipefail
 
-: "${PR_PREVIEW_APP_IMAGE:?}" "${PR_PREVIEW_MIGRATION_IMAGE:?}"
+: "${PR_PREVIEW_APP_IMAGE:?}"
 : "${PR_PREVIEW_DATABASE_URL:?}" "${PR_PREVIEW_URL:?}"
 
 # prod-2 overrides the image's user with the UID and GID 200000 plus the
@@ -22,11 +22,12 @@ host_constraints=(
   --pids-limit=128
 )
 
+# prod-2 migrates and seeds in the app image, so this does too.
 run_once() {
   docker run --rm --network host "${host_constraints[@]}" \
     --memory=384m --cpus=0.5 \
     --env DATABASE_URL="$PR_PREVIEW_DATABASE_URL" --env HOME=/tmp \
-    "$PR_PREVIEW_MIGRATION_IMAGE" "$@"
+    "$PR_PREVIEW_APP_IMAGE" "$@"
 }
 
 for _ in 1 2; do
