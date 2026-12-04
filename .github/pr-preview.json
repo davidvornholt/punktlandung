@@ -15,5 +15,9 @@
   "label": "io.personal-infra.punktlandung-preview",
   "cache": "ghcr.io/davidvornholt/punktlandung:buildcache",
   "image": { "dockerfile": "Dockerfile", "context": "." },
-  "smoke": { "script": "scripts/pr-preview-smoke.sh", "postgres": true }
+  "smoke": {
+    "script": "scripts/pr-preview-smoke.sh",
+    "postgres": true,
+    "extraRoles": ["punktlandung_agent"]
+  }
 }
