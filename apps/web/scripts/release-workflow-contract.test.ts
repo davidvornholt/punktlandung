@@ -74,7 +74,7 @@ describe('production image build', () => {
     expect(buildJob).not.toContain('id-token');
   });
 
-  it('publishes a clean reproducible build without a layer cache', () => {
+  it('publishes a clean reproducible build that reads no layer cache', () => {
     expect(buildJob).toContain(
       `build-args: SOURCE_DATE_EPOCH=${githubExpression('steps.source.outputs.epoch')}`,
     );
@@ -85,7 +85,12 @@ describe('production image build', () => {
       'driver-opts: image=moby/buildkit:v0.33.0@sha256:6c2fa84a6b61ccd72899dde4239f8d5717f05f9a8ca6f3cad185fb1a95a94de3',
     );
     expect(producer).not.toContain('cache-from:');
-    expect(producer).not.toContain('cache-to:');
+  });
+
+  it('writes the layer cache that pull request preview builds read', () => {
+    expect(buildJob).toContain(
+      'cache-to: type=registry,ref=ghcr.io/davidvornholt/punktlandung:buildcache,mode=max,image-manifest=true,oci-mediatypes=true',
+    );
   });
 });
 
