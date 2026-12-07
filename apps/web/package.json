@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "vite dev --port 3000",
     "generate-routes": "tsr generate",
-    "build": "vite build && bun run build:preview-seed && bun run build:cli",
+    "build": "vite build && bun scripts/compress-assets.ts && bun run build:preview-seed && bun run build:cli",
     "build:preview-seed": "bun build scripts/seed-preview.ts --target=bun --packages=external --outfile=dist/preview-seed/seed-preview.js",
     "build:cli": "bun build scripts/cli.ts --target=bun --packages=external --outfile=dist/cli/punktlandung.js",
     "start": "bun run scripts/serve.ts",

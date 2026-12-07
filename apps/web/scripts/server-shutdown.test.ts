@@ -35,7 +35,12 @@ export default { fetch: () => new Response('ssr') };
 `,
   );
   await Promise.all(
-    ['serve.ts', 'server-config.ts', 'server-shutdown.ts'].map((script) =>
+    [
+      'serve.ts',
+      'server-config.ts',
+      'server-shutdown.ts',
+      'static-encoding.ts',
+    ].map((script) =>
       Bun.write(
         join(sandbox, 'scripts', script),
         Bun.file(join(import.meta.dir, script)),
