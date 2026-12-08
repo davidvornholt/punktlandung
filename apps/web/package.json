@@ -16,7 +16,7 @@
     "check-types": "tsc --noEmit",
     "test": "bun test && bun run test:stories",
     "test:stories": "playwright install chromium && playwright test --config playwright-stories.config.ts",
-    "test:a11y": "playwright install chromium && playwright test --config playwright.config.ts",
+    "test:browser": "playwright test",
     "db:generate": "bun --env-file=.env.local run drizzle-kit generate",
     "db:migrate": "bun --env-file=.env.local run scripts/migrate.ts",
     "db:migrate:deploy": "bun run scripts/migrate.ts",
@@ -53,7 +53,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",
-    "@davidvornholt/a11y-testing": "workspace:*",
+    "@davidvornholt/browser-testing": "workspace:*",
     "@davidvornholt/typescript-config": "workspace:*",
     "@playwright/test": "1.65.0",
     "@tanstack/devtools-vite": "^0.8.7",

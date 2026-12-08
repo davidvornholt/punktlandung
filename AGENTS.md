@@ -83,4 +83,4 @@ Punktlandung is a single-user Noten tracker for a Baden-Württemberg Gymnasium. 
 
 ### Known gaps
 
-- Playwright a11y covers only the unauthenticated surface. Authenticated pages need a test session strategy first, so propose one before wiring it.
+- The browser journeys cover only the unauthenticated surface. Authenticated pages need a test session strategy first, so propose one before wiring it.
