@@ -124,7 +124,7 @@ jobs:
           labels: |
             org.opencontainers.image.revision=${{ github.sha }}
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
-          cache-to: type=registry,ref=ghcr.io/davidvornholt/punktlandung:buildcache,mode=max,image-manifest=true,oci-mediatypes=true
+          cache-to: type=registry,ref=ghcr.io/davidvornholt/punktlandung:buildcache,mode=max,image-manifest=true,oci-mediatypes=true,compression=zstd
 
   # The host releases only an image whose revision label is the commit in the
   # job's OIDC token, and it ignores a release from an older run than the one

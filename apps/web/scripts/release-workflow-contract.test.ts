@@ -89,7 +89,7 @@ describe('production image build', () => {
 
   it('writes the layer cache that pull request preview builds read', () => {
     expect(buildJob).toContain(
-      'cache-to: type=registry,ref=ghcr.io/davidvornholt/punktlandung:buildcache,mode=max,image-manifest=true,oci-mediatypes=true',
+      'cache-to: type=registry,ref=ghcr.io/davidvornholt/punktlandung:buildcache,mode=max,image-manifest=true,oci-mediatypes=true,compression=zstd',
     );
   });
 });
