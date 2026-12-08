@@ -16,7 +16,7 @@
   },
   "include": [
     "src",
-    "a11y",
+    "browser",
     "scripts",
     "drizzle.config.ts",
     "playwright",

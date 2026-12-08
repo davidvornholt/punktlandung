@@ -1,6 +1,7 @@
-import { createA11yPlaywrightConfig } from '@davidvornholt/a11y-testing/playwright-config';
+import { createBrowserTestConfig } from '@davidvornholt/browser-testing/playwright-config';
+import { appOrigin } from './browser/addresses.ts';
 
-export default createA11yPlaywrightConfig({
-  baseUrl: 'http://127.0.0.1:3160',
-  webServerCommand: 'bun --env-file=.env.a11y run start',
+export default createBrowserTestConfig({
+  baseUrl: appOrigin,
+  webServerCommand: 'bun --env-file=.env.local browser/serve.ts',
 });
