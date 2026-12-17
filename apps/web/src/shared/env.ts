@@ -1,11 +1,6 @@
 import { createEnv } from '@t3-oss/env-core';
 import { z } from 'zod';
 
-/**
- * Serverseitige Konfiguration. Öffentliche Entwicklungswerte liegen in .env,
- * Secrets kommen über `just dev-env-generate` aus secrets/dev.yaml in
- * .env.local (siehe apps/web/README.md).
- */
 const minSecretLength = 32;
 
 export const env = createEnv({

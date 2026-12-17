@@ -10,7 +10,7 @@ import {
 type Locator = playwright.Locator;
 type Page = playwright.Page;
 
-/** The small phone of #193, and a taller one on which the buttons were pinned again. */
+/** The smallest phone, and a taller one on which the buttons could be pinned. */
 const phones = [
   { width: 320, height: 568 },
   { width: 320, height: 667 },

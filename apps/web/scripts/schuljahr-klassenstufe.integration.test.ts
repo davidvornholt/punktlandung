@@ -13,10 +13,7 @@ import {
   secondHalbjahr,
   withFach,
 } from './halbjahr-fachstand-test-helpers.ts';
-import {
-  applyMigrationsThrough,
-  withPostgresTestDatabase,
-} from './postgres-test-database.ts';
+import { withPostgresTestDatabase } from './postgres-test-database.ts';
 
 const exclusionViolation = '23P01';
 
@@ -50,90 +47,6 @@ const rejection = async (
     throw error;
   }
   throw new Error('Die Datenbank hätte die Anweisung ablehnen müssen.');
-};
-
-/** 2024/25 mischt Klassenstufen, 2025/26 nur Notensysteme; 2026/27 ist einheitlich. */
-const legacyTerms = [
-  {
-    id: 'a1',
-    schoolYear: '2024/25',
-    half: 1,
-    klassenstufe: '8',
-    system: 'sechser',
-  },
-  {
-    id: 'a2',
-    schoolYear: '2024/25',
-    half: 2,
-    klassenstufe: '10',
-    system: 'sechser',
-  },
-  {
-    id: 'b1',
-    schoolYear: '2025/26',
-    half: 1,
-    klassenstufe: '10',
-    system: 'sechser',
-  },
-  {
-    id: 'b2',
-    schoolYear: '2025/26',
-    half: 2,
-    klassenstufe: '10',
-    system: 'punkte',
-  },
-  {
-    id: 'c1',
-    schoolYear: '2026/27',
-    half: 1,
-    klassenstufe: '10',
-    system: 'sechser',
-  },
-  {
-    id: 'c2',
-    schoolYear: '2026/27',
-    half: 2,
-    klassenstufe: '10',
-    system: 'sechser',
-  },
-] as const;
-
-const seedTerms = async (
-  pool: Pool,
-  terms: ReadonlyArray<Parameters<typeof insertTerm>[1]>,
-): Promise<void> => {
-  const [term, ...remaining] = terms;
-  if (term !== undefined) {
-    await insertTerm(pool, term);
-    await seedTerms(pool, remaining);
-  }
-};
-
-/** Führt die Migration aus, die scheitern muss, und liefert die Postgres-Meldung. */
-const migrationFailure = async (pool: Pool): Promise<string> => {
-  const result = await Effect.runPromise(Effect.result(migrateDatabase(pool)));
-  if (result._tag === 'Success') {
-    throw new Error('Die Migration hätte abgebrochen werden müssen.');
-  }
-  const migrationCause = result.failure.cause;
-  if (!(migrationCause instanceof Error)) {
-    throw new Error('Die Migration lieferte keinen Error als Ursache.');
-  }
-  const queryCause = migrationCause.cause;
-  if (!(queryCause instanceof Error)) {
-    throw new Error('Der Migrationsfehler enthält keine Query-Ursache.');
-  }
-  return queryCause.message;
-};
-
-const schuljahrConstraints = async (pool: Pool) => {
-  const result = await pool.query<{ readonly name: string }>(
-    `SELECT conname AS name
-     FROM pg_constraint
-     WHERE conrelid = 'term'::regclass AND contype = 'x'
-     ORDER BY conname`,
-  );
-  return result.rows.map((row) => row.name);
 };
 
 describe('Eine Klassenstufe je Schuljahr beim Speichern', () => {
@@ -234,34 +147,5 @@ describe('Eine Klassenstufe je Schuljahr in der Datenbank', () => {
       });
       expect(changedLater.code).toBe(exclusionViolation);
       expect(await countRows(pool, 'term', '2026/27')).toBe(2);
-    }));
-
-  it('bricht die Migration bei gemischten Schuljahren ab und ändert nichts', () =>
-    withPostgresTestDatabase(async (pool) => {
-      await applyMigrationsThrough(pool, '0008_lerntag_je_leistung');
-      await seedTerms(pool, legacyTerms);
-
-      const message = await migrationFailure(pool);
-
-      expect(message).toContain(
-        'Migration abgebrochen: In diesen Schuljahren haben die beiden Halbjahre unterschiedliche Klassenstufen oder Notensysteme: 2024/25, 2025/26.',
-      );
-      expect(await schuljahrConstraints(pool)).toEqual([]);
-      const terms = await pool.query<{ readonly id: string }>(
-        `SELECT id FROM term
-         WHERE (klassenstufe, system) = ('10', 'sechser')
-         ORDER BY id`,
-      );
-      expect(terms.rows.map((row) => row.id)).toEqual(['a2', 'b1', 'c1', 'c2']);
-
-      await pool.query(
-        `UPDATE term SET klassenstufe = '10' WHERE id = 'a1';
-         UPDATE term SET system = 'sechser' WHERE id = 'b2';`,
-      );
-      await Effect.runPromise(migrateDatabase(pool));
-      expect(await schuljahrConstraints(pool)).toEqual([
-        'term_school_year_klassenstufe_shared',
-        'term_school_year_system_shared',
-      ]);
     }));
 });

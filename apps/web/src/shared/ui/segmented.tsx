@@ -12,7 +12,7 @@ const segmentClass =
  * Where segments wrap, every one draws its line on the left and on top and
  * moves onto its neighbours' by that line, so the lines at the outer edge
  * fall outside the box and are cut off. The width is in rem, so it follows
- * the text size; above it the segments keep to one row as before.
+ * the text size; above it the segments keep to one row.
  */
 const wrapsBox = '@max-[15.75rem]:flex-wrap';
 const wrapsSegment = '@max-[15.75rem]:-mt-px @max-[15.75rem]:-ml-px';

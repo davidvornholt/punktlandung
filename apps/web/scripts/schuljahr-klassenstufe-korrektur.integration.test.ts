@@ -153,9 +153,9 @@ describe('Klassenstufe korrigieren neben Noten und gleichzeitigen Änderungen', 
       const first = await halbjahrIn(provided, firstHalbjahr.schoolYear, 1);
       const second = await halbjahrIn(provided, secondHalbjahr.schoolYear, 2);
 
-      // Unter der alten Sperrreihenfolge hielte jede Änderung ihr eigenes
-      // Halbjahr und wartete auf den Schuljahr-Lock; die Korrektur bräuchte
-      // danach auch die Zeile der anderen und Postgres bräche eine ab.
+      // Hielte jede Änderung erst ihr eigenes Halbjahr und wartete dann auf
+      // den Schuljahr-Lock, bräuchte die Korrektur danach auch die Zeile der
+      // anderen, und Postgres bräche eine der beiden als Deadlock ab.
       await behindLifecycleBarrier(pool, provided, firstHalbjahr.schoolYear, [
         () =>
           provided(

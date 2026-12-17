@@ -254,9 +254,9 @@ describe('heroLayout: der Platz eines Punkts', () => {
     }
   });
 
-  it('legt ganze Notenpunkte wie zuvor in ihre Stapel', () => {
-    // Positions the layout gave these Noten while it still piled by whole
-    // column, all moved by the same bit sideways so that they balance.
+  it('legt ganze Notenpunkte in ihre Stapel', () => {
+    // Whole Notenpunkte pile by column, all moved by the same bit sideways so
+    // that they balance.
     const wide = heroLayout(wholeNotes, desktop);
     expect([wide.beamY, wide.height]).toEqual([131, 363]);
     expect([0, 5, 17, 30, 47].map((index) => wide.dots[index])).toEqual([

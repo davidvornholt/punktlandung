@@ -52,6 +52,11 @@ describe('PostgreSQL-Kalenderdaten', () => {
         VALUES
           ('term-alt', '10', '2026/27', 1, 'sechser', '2026-09-14', '2027-01-29'),
           ('term-neu', '10', '2026/27', 2, 'sechser', '2027-02-01', '2027-07-28');
+        INSERT INTO school_year_subject (
+          school_year, subject_id, name, short_name, weighting
+        )
+        SELECT '2026/27', id, name, short_name, weighting FROM subject;
+        INSERT INTO school_year_subject_set (school_year) VALUES ('2026/27');
       `);
       const layer = postgresTestLayer(pool);
       const provided = <Value, Error>(

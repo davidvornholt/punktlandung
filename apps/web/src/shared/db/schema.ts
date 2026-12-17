@@ -43,8 +43,8 @@ export const fachTable = pgTable('subject', {
 
 /**
  * Vollständiger, unveränderlich historisierbarer Fachstand eines Schuljahrs.
- * `subject` bleibt die stabile Identität und dient bestehenden Installationen
- * bis zur ersten atomaren Materialisierung als Legacy-Ausgangsstand.
+ * `subject` ist die Identität eines Fachs über alle Schuljahre und hält es,
+ * wie es angelegt wurde; ein Schuljahr ohne früheres übernimmt diesen Stand.
  */
 export const schoolYearFachTable = pgTable(
   'school_year_subject',

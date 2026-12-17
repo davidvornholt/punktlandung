@@ -10,10 +10,7 @@ import {
 } from '#/shared/db/schema.ts';
 import type { Fachgewichtung } from '#/shared/noten/notenwert.ts';
 import type { SchoolYearFach } from '#/shared/noten/school-year-fach-snapshot.ts';
-import {
-  loadSchoolYearFachSnapshot,
-  materializeExistingSchoolYears,
-} from '#/shared/noten/school-year-fach-snapshot.ts';
+import { loadSchoolYearFachSnapshot } from '#/shared/noten/school-year-fach-snapshot.ts';
 import { FachNotFound, FachSchoolYearNotFound } from '../errors/fach-errors.ts';
 import type { FachInput, FachUpdate } from '../schemas/fach-schema.ts';
 
@@ -52,7 +49,6 @@ const prepareMutation = (schoolYear: string) =>
     if (!halbjahre.some((halbjahr) => halbjahr.schoolYear === schoolYear)) {
       return yield* Effect.fail(new FachSchoolYearNotFound({ schoolYear }));
     }
-    yield* materializeExistingSchoolYears;
   });
 
 export const listFaecher = (schoolYear: string) =>

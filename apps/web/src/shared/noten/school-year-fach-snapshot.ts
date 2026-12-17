@@ -21,12 +21,9 @@ export type SchoolYearFach = {
   readonly archived: boolean;
 };
 
-type LegacyFach = typeof fachTable.$inferSelect;
-/**
- * Einziger Dekodierpunkt der Gewichtung: ab hier ist sie getypt, sodass jede
- * Auswertung stromabwärts total bleibt.
- */
-const fromLegacy = (fach: LegacyFach, schoolYear: string) =>
+// Die Gewichtung wird nur beim Lesen eines Fachs dekodiert, damit jede
+// Auswertung stromabwärts mit getypten Gewichten rechnet und total bleibt.
+const fromFach = (fach: typeof fachTable.$inferSelect, schoolYear: string) =>
   decodeGewichtung(fach.weighting, fach.id).pipe(
     Effect.map(
       (gewichtung): SchoolYearFach => ({
@@ -66,26 +63,9 @@ const toSchoolYearRow = (fach: SchoolYearFach) => ({
   archived: fach.archived,
 });
 
-/**
- * Liest den fixierten Fachstand eines Schuljahrs. Vor der einmaligen
- * Materialisierung dienen die unveränderten Legacy-Fächer als Datenbrücke.
- */
 export const loadSchoolYearFachSnapshot = (schoolYear: string) =>
   Effect.gen(function* () {
     const db = yield* PgDrizzle;
-    const marker = yield* db
-      .select({ schoolYear: schoolYearFachSetTable.schoolYear })
-      .from(schoolYearFachSetTable)
-      .where(eq(schoolYearFachSetTable.schoolYear, schoolYear));
-    if (marker.length === 0) {
-      const legacy = yield* db
-        .select()
-        .from(fachTable)
-        .orderBy(asc(fachTable.sortOrder), asc(fachTable.name));
-      return yield* Effect.forEach(legacy, (fach) =>
-        fromLegacy(fach, schoolYear),
-      );
-    }
     const faecher = yield* db
       .select()
       .from(schoolYearFachTable)
@@ -115,33 +95,9 @@ const saveFachSnapshot = (
       .onConflictDoNothing();
   });
 
-/** Fixiert alle beim Upgrade vorhandenen Schuljahre aus dem Legacy-Stand. */
-export const materializeExistingSchoolYears = Effect.gen(function* () {
-  const db = yield* PgDrizzle;
-  const schoolYears = yield* db
-    .selectDistinct({ schoolYear: halbjahrTable.schoolYear })
-    .from(halbjahrTable);
-  const marker = yield* db
-    .select({ schoolYear: schoolYearFachSetTable.schoolYear })
-    .from(schoolYearFachSetTable);
-  const fixed = new Set(marker.map((entry) => entry.schoolYear));
-  const legacy = yield* db
-    .select()
-    .from(fachTable)
-    .orderBy(asc(fachTable.sortOrder), asc(fachTable.name));
-  for (const { schoolYear } of schoolYears) {
-    if (!fixed.has(schoolYear)) {
-      yield* saveFachSnapshot(
-        schoolYear,
-        yield* Effect.forEach(legacy, (fach) => fromLegacy(fach, schoolYear)),
-      );
-    }
-  }
-});
-
 /**
- * Fixiert ein neues Schuljahr aus dem zuletzt begonnenen früheren Schuljahr;
- * beim ersten Schuljahr ist der Legacy-Stand die deterministische Quelle.
+ * Fixiert ein neues Schuljahr aus dem zuletzt begonnenen früheren Schuljahr.
+ * Ohne früheres Schuljahr übernimmt es jedes Fach so, wie es angelegt wurde.
  */
 export const materializeNewSchoolYear = (schoolYear: string) =>
   Effect.gen(function* () {
@@ -175,8 +131,8 @@ export const materializeNewSchoolYear = (schoolYear: string) =>
             .from(fachTable)
             .orderBy(asc(fachTable.sortOrder), asc(fachTable.name))
             .pipe(
-              Effect.flatMap((legacy) =>
-                Effect.forEach(legacy, (fach) => fromLegacy(fach, schoolYear)),
+              Effect.flatMap((rows) =>
+                Effect.forEach(rows, (fach) => fromFach(fach, schoolYear)),
               ),
             )
         : (yield* loadSchoolYearFachSnapshot(source[0].schoolYear)).map(
