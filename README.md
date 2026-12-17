@@ -38,4 +38,4 @@ The `pr-preview` label deploys an open, non-draft pull request to prod-2 at `htt
 
 After migrations the host runs `bun run db:seed:preview` from `apps/web`, which fills an empty database with invented sample data dated around the current day and leaves a database that already holds app data unchanged. None of the data belongs to a user, so whoever signs in sees it.
 
-Previews sign in through a GitHub OAuth app used only by previews, which accepts every preview host as a callback, and only the GitHub account allowed in production can sign in. A preview never receives production OAuth credentials, and it can reach only `github.com` and `api.github.com`, through a proxy on the host. The image check verifies that the provider redirect uses the preview's HTTPS callback URL.
+Previews sign in through a GitHub OAuth app used only by previews, which accepts every preview host as a callback, and only the GitHub account allowed in production can sign in. The image check verifies that the provider redirect uses the preview's HTTPS callback URL.
