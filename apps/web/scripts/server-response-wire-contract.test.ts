@@ -48,6 +48,13 @@ describe('server response wire contract', () => {
           ('halbjahr-1', '10', '2026/27', 1, 'sechser', '2026-08-01', '2027-01-31'),
           ('halbjahr-2', '10', '2026/27', 2, 'sechser', '2027-02-01', '2027-07-31');
 
+        INSERT INTO school_year_subject (
+          school_year, subject_id, name, short_name, weighting, sort_order
+        )
+        SELECT '2026/27', id, name, short_name, weighting, sort_order
+        FROM subject;
+        INSERT INTO school_year_subject_set (school_year) VALUES ('2026/27');
+
         INSERT INTO grade (
           id, subject_id, term_id, kind, value, weight, taken_on, note
         )

@@ -10,7 +10,7 @@ import {
 type Locator = playwright.Locator;
 type Page = playwright.Page;
 
-/** The small phone of #193, and a taller one on which the buttons were pinned again. */
+/** The smallest phone, and a taller one on which the buttons could be pinned. */
 const phones = [
   { width: 320, height: 568 },
   { width: 320, height: 667 },
@@ -128,7 +128,7 @@ for (const [theme, size] of themes.flatMap((scheme) =>
               bottom: box.bottom,
             },
             sheet: inner,
-            // How far its words run past its right edge, as the date's did.
+            // How far its words run past its right edge.
             spill: text.width === 0 ? 0 : text.right - box.right,
             // A tap in its middle reaches it, not a bar or a neighbour lying over it.
             reached: hit !== null && (element === hit || element.contains(hit)),
@@ -155,7 +155,6 @@ for (const [theme, size] of themes.flatMap((scheme) =>
       expect.soft(control?.spill, `${name} words`).toBeLessThanOrEqual(0);
       expect.soft(control?.reached, `${name} reached`).toBe(true);
     }
-    // The last Leistungsart is the one that ran off the sheet before.
     const sonstige = form.getByRole('radio', { name: 'Sonstige' });
     await sonstige.evaluate(
       (element, freeTop) =>

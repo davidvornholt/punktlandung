@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import { Effect } from 'effect';
+import { SqlClient } from 'effect/sql/SqlClient';
+import { listFaecher } from '#/features/faecher/services/fach-service.ts';
 import { deleteHalbjahr } from '#/features/halbjahre/services/halbjahr-deletion-service.ts';
 import {
   createHalbjahr,
@@ -11,6 +13,7 @@ import {
   behindLifecycleBarrier,
   countRows,
   firstHalbjahr,
+  followingSchoolYearHalbjahr,
   secondHalbjahr,
   waitForLifecycleLocks,
   withFach,
@@ -87,7 +90,59 @@ it('sperrt auch ein nach Beginn der Korrektur angelegtes Halbjahr vor der Notenp
     }
   }));
 
+it('übernimmt auch einen leeren Fachstand aus dem Vorjahr', () =>
+  withFach(async (provided, pool) => {
+    await provided(createHalbjahr(firstHalbjahr));
+    await pool.query('DELETE FROM school_year_subject WHERE school_year = $1', [
+      firstHalbjahr.schoolYear,
+    ]);
+    await provided(createHalbjahr(followingSchoolYearHalbjahr));
+    expect(
+      await provided(listFaecher(followingSchoolYearHalbjahr.schoolYear)),
+    ).toEqual([]);
+  }));
+
 describe('Schuljahr-Fachstand-Lifecycle unter Nebenläufigkeit', () => {
+  it('übernimmt die Fächer auch beim gleichzeitigen Löschen des Vorjahrs', () =>
+    withFach(async (provided, pool) => {
+      await provided(createHalbjahr(firstHalbjahr));
+      const [previous] = await provided(listHalbjahre);
+      if (previous === undefined) {
+        throw new Error('Angelegtes Halbjahr fehlt.');
+      }
+
+      let creation: Promise<void> | undefined;
+      const waitForRead = Effect.promise(() => waitForLifecycleLocks(pool, 1));
+      try {
+        await provided(
+          Effect.gen(function* () {
+            const sql = yield* SqlClient;
+            yield* sql.withTransaction(
+              Effect.gen(function* () {
+                // Das neue Schuljahr wartet beim Lesen der Fächer, bis
+                // die Löschung des letzten Halbjahrs abgeschlossen ist.
+                yield* sql`LOCK TABLE school_year_subject IN ACCESS EXCLUSIVE MODE`;
+                creation = provided(
+                  createHalbjahr(followingSchoolYearHalbjahr),
+                );
+                yield* waitForRead;
+                yield* deleteHalbjahr({
+                  id: previous.id,
+                  expectedFinalInSchoolYear: true,
+                });
+              }),
+            );
+          }),
+        );
+      } finally {
+        await creation;
+      }
+      const faecher = await provided(
+        listFaecher(followingSchoolYearHalbjahr.schoolYear),
+      );
+      expect(faecher.map(({ id }) => id)).toEqual(['mathe']);
+    }));
+
   it('serialisiert zwei Löschungen desselben Schuljahrs', () =>
     withFach(async (provided, pool) => {
       await provided(createHalbjahr(firstHalbjahr));
