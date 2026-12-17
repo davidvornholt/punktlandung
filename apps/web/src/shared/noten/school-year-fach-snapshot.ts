@@ -113,7 +113,7 @@ export const materializeNewSchoolYear = (schoolYear: string) =>
       .select({ startsOn: min(halbjahrTable.startsOn) })
       .from(halbjahrTable)
       .where(eq(halbjahrTable.schoolYear, schoolYear));
-    const source = yield* db
+    const previousYear = db
       .select({ schoolYear: halbjahrTable.schoolYear })
       .from(halbjahrTable)
       .where(
@@ -123,9 +123,19 @@ export const materializeNewSchoolYear = (schoolYear: string) =>
         ),
       )
       .orderBy(desc(halbjahrTable.startsOn))
-      .limit(1);
+      .limit(1)
+      .as('previous_year');
+    // Ein SELECT sieht das Vorjahr und seine Fächer auch dann im selben
+    // Stand, wenn parallel das letzte Halbjahr des Vorjahrs gelöscht wird.
+    const source = yield* db
+      .select({ fach: schoolYearFachTable })
+      .from(previousYear)
+      .leftJoin(
+        schoolYearFachTable,
+        eq(schoolYearFachTable.schoolYear, previousYear.schoolYear),
+      );
     const faecher =
-      source[0] === undefined
+      source.length === 0
         ? yield* db
             .select()
             .from(fachTable)
@@ -135,11 +145,9 @@ export const materializeNewSchoolYear = (schoolYear: string) =>
                 Effect.forEach(rows, (fach) => fromFach(fach, schoolYear)),
               ),
             )
-        : (yield* loadSchoolYearFachSnapshot(source[0].schoolYear)).map(
-            (fach) => ({
-              ...fach,
-              schoolYear,
-            }),
+        : yield* Effect.forEach(
+            source.flatMap(({ fach }) => (fach === null ? [] : [fach])),
+            (fach) => fromSchoolYear({ ...fach, schoolYear }),
           );
     yield* saveFachSnapshot(schoolYear, faecher);
   });
