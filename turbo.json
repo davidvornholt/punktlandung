@@ -17,7 +17,7 @@
       "persistent": true
     },
     "check-types": {
-      "dependsOn": ["build", "^build"],
+      "dependsOn": ["build", "^build", "transit"],
       "outputs": []
     },
     "//#lint": {
@@ -28,8 +28,15 @@
       "outputs": []
     },
     "test": {
+      "dependsOn": ["transit"],
       "env": ["DATABASE_URL"],
       "outputs": []
+    },
+    // No package defines a transit script. Depending on it makes a task's hash
+    // cover the files of every workspace package its package depends on, so a
+    // change there reruns the task in its dependents instead of replaying it.
+    "transit": {
+      "dependsOn": ["^transit"]
     },
     "test:browser": {
       "dependsOn": ["build"],
