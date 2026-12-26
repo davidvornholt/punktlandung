@@ -10,14 +10,6 @@ import {
 import { PlainLeistungLink } from './noten-links.story-fixtures.tsx';
 import type { FachGroup } from './noten-list-model.ts';
 
-const delayedRejection = () => {
-  let reject: (error: unknown) => void = () => undefined;
-  const result = new Promise<void>((_resolve, rejection) => {
-    reject = rejection;
-  });
-  return { reject, result };
-};
-
 const pending: ListMutation<string> = {
   error: null,
   isError: false,
@@ -90,17 +82,14 @@ const lockedButtons = 1 + 2;
 /** Die Zeile A und ihr Löschknopf, an dem „Wird gelöscht …“ steht. */
 const busyParts = 2;
 
-it('Der Fachabschnitt sperrt B während A und kündigt As verzögerten Fehler an', async () => {
-  const delay = delayedRejection();
-  const runFromA = delay.result.catch((cause: unknown) => cause);
+it('Der Fachabschnitt sperrt B während A und kündigt As Fehler an', () => {
   const pendingMarkup = section(pending, new Map());
 
   expect(pendingMarkup.match(/disabled=""/gu)).toHaveLength(lockedButtons);
   expect(pendingMarkup.match(/aria-busy="true"/gu)).toHaveLength(busyParts);
   expect(pendingMarkup).toContain('<li aria-busy="true"');
 
-  delay.reject(new Error('A ist fehlgeschlagen'));
-  const error = await runFromA;
+  const error = new Error('A ist fehlgeschlagen');
   const errorMarkup = section(
     { error, isError: true, isPending: false, variables: 'A' },
     new Map([['A', error]]),

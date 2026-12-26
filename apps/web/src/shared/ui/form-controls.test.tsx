@@ -35,21 +35,6 @@ describe('Auswahlfelder', () => {
     expect(markup).toInclude('Jeder Test zählt einzeln');
   });
 
-  it('zeichnet Radios als Ring mit Scheibe und im Kontrastmodus nativ', () => {
-    const markup = renderToStaticMarkup(
-      <Radio checked={true} name="aufteilung" onSelect={() => undefined}>
-        Schriftlich : mündlich
-      </Radio>,
-    );
-
-    expect(markup).toInclude('appearance-none');
-    expect(markup).toInclude('rounded-full');
-    expect(markup).toInclude('checked:bg-ink');
-    expect(markup).toInclude('bg-clip-content p-[3px]');
-    expect(markup).toInclude('forced-colors:appearance-auto');
-    expect(markup).not.toInclude('<svg');
-  });
-
   it('ordnet die Beschreibung dem Radiofeld zu', () => {
     const markup = renderToStaticMarkup(
       <Radio

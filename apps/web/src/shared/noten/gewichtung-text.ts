@@ -114,7 +114,3 @@ export const gewichtungsSaetze = (
   });
   return [aufteilung, ...weitere];
 };
-
-/** Einzeiler für die Fachliste. */
-export const gewichtungsZeile = (gewichtung: Fachgewichtung): string =>
-  gewichtungsSaetze(gewichtung).join(' · ');

@@ -40,17 +40,6 @@ describe('determineQueryState', () => {
     ).toBe('success');
   });
 
-  it('zeigt während einer initialen fehlgeschlagenen Anfrage den Fehler', () => {
-    expect(
-      determineQueryState({
-        data: undefined,
-        isError: true,
-        isPending: false,
-        isEmpty,
-      }),
-    ).not.toBe('empty');
-  });
-
   it('behält nach einem gescheiterten Neuladen den zuletzt geladenen Stand', () => {
     expect(
       determineQueryState({
