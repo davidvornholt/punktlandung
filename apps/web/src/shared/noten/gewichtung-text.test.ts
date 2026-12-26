@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 
 import { standardgewichtung } from './fach-gewichtung.ts';
-import { gewichtungsZeile, verhaeltnisProzent } from './gewichtung-text.ts';
+import { gewichtungsSaetze, verhaeltnisProzent } from './gewichtung-text.ts';
 
 describe('verhaeltnisProzent', () => {
   it('normalisiert jede Schreibweise derselben Verkündung', () => {
@@ -21,31 +21,34 @@ describe('verhaeltnisProzent', () => {
   });
 });
 
-describe('gewichtungsZeile', () => {
+describe('gewichtungsSaetze', () => {
   it('nennt die Standardregeln, die die Lehrkraft verkündet hat', () => {
-    expect(gewichtungsZeile(standardgewichtung)).toBe(
-      'Alle Noten in einer Liste · eine GFS zählt wie eine Klausur · alle Tests zusammen zählen wie eine Klausur · Sonstiges zählt wie eine mündliche Note',
-    );
+    expect(gewichtungsSaetze(standardgewichtung)).toEqual([
+      'Alle Noten in einer Liste',
+      'eine GFS zählt wie eine Klausur',
+      'alle Tests zusammen zählen wie eine Klausur',
+      'Sonstiges zählt wie eine mündliche Note',
+    ]);
   });
 
   it('führt die Aufteilung als ganze Prozente an', () => {
-    const zeile = gewichtungsZeile({
+    const [aufteilung] = gewichtungsSaetze({
       ...standardgewichtung,
       verhaeltnis: { schriftlich: 3, muendlich: 1 },
     });
-    expect(zeile).toStartWith('Schriftlich 75\u00a0% : mündlich 25\u00a0%');
+    expect(aufteilung).toBe('Schriftlich 75\u00a0% : mündlich 25\u00a0%');
   });
 
   it('beschreibt abweichende Gewichte statt sie zu verschweigen', () => {
-    const zeile = gewichtungsZeile({
+    const saetze = gewichtungsSaetze({
       ...standardgewichtung,
       arten: {
         ...standardgewichtung.arten,
         klausur: { gewicht: 2, sammlung: 'einzeln' },
       },
     });
-    expect(zeile).toContain('Klausuren zählen doppelt');
+    expect(saetze).toContain('Klausuren zählen doppelt');
     // Die GFS folgt der Klausur nicht mehr und sagt das auch.
-    expect(zeile).not.toContain('eine GFS zählt wie eine Klausur');
+    expect(saetze).not.toContain('eine GFS zählt wie eine Klausur');
   });
 });

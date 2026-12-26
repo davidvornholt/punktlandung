@@ -30,11 +30,6 @@ export const leistungsartPlural: Readonly<Record<Leistungsart, string>> = {
   sonstige: 'sonstige Noten',
 };
 
-export const bereichLabel: Readonly<Record<Wertungsbereich, string>> = {
-  schriftlich: 'schriftlich',
-  muendlich: 'mündlich',
-};
-
 /**
  * Der Bereich als Überschrift über den Leistungsarten, die ihn besetzen. Der
  * mündliche Bereich heißt dort nach beiden Arten, damit die Überschrift nicht

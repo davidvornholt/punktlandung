@@ -5,14 +5,6 @@ import type { ListMutation } from '#/shared/ui/list-mutation.ts';
 import type { Fach } from '../services/fach-service.ts';
 import { FachList } from './fach-list.tsx';
 
-const delayedRejection = () => {
-  let reject: (error: unknown) => void = () => undefined;
-  const result = new Promise<void>((_resolve, rejection) => {
-    reject = rejection;
-  });
-  return { reject, result };
-};
-
 const pending: ListMutation<string> = {
   error: null,
   isError: false,
@@ -35,9 +27,7 @@ const fach = (id: string): Fach => ({
   sortOrder: id === 'A' ? 0 : 1,
 });
 
-it('FachList sperrt B während A und kündigt As verzögerten Fehler an', async () => {
-  const delay = delayedRejection();
-  const runFromA = delay.result.catch((cause: unknown) => cause);
+it('FachList sperrt B während A und kündigt As Fehler an', () => {
   const faecher = [fach('A'), fach('B')];
   const pendingMarkup = renderToStaticMarkup(
     <FachList
@@ -52,8 +42,7 @@ it('FachList sperrt B während A und kündigt As verzögerten Fehler an', async 
   expect(pendingMarkup.match(/aria-busy="true"/gu)).toHaveLength(1);
   expect(pendingMarkup).toContain('A wird archiviert …');
 
-  delay.reject(new Error('A ist fehlgeschlagen'));
-  const error = await runFromA;
+  const error = new Error('A ist fehlgeschlagen');
   const errorMarkup = renderToStaticMarkup(
     <FachList
       archiveMutation={{
