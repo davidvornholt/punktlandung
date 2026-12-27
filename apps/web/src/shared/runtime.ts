@@ -6,9 +6,10 @@ import { throwExitFailure } from '#/shared/exit-failure.ts';
 /**
  * Prozessweite Effect-Runtime. Serverfunktionen (Entrypoints) übersetzen
  * Effect-Programme mit `runServerEffect` in Promises; Features bleiben
- * Effect-basiert.
+ * Effect-basiert. Nicht exportiert: `runtime.runPromise` verpackt einen
+ * fachlichen Fehler so, dass im Browser nur ein allgemeiner ankommt.
  */
-export const runtime = ManagedRuntime.make(DatabaseLive);
+const runtime = ManagedRuntime.make(DatabaseLive);
 
 type RuntimeContext = ManagedRuntime.ManagedRuntime.Services<typeof runtime>;
 
