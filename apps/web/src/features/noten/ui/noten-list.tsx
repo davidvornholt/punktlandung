@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 import { errorPanelClass } from '#/shared/ui/form-classes.ts';
 import { LoadingHint, QueryError } from '#/shared/ui/query-state.tsx';
+import type { FocusedRetry } from '#/shared/ui/refresh-retry.ts';
 import { NotenChooser } from './noten-chooser.tsx';
 import {
   type FachSectionContext,
@@ -19,7 +20,7 @@ const RefreshError = ({
   onRetry,
 }: {
   readonly show: boolean;
-  readonly onRetry: () => Promise<unknown>;
+  readonly onRetry: FocusedRetry;
 }) =>
   show ? (
     <div className="mb-6">

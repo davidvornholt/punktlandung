@@ -14,16 +14,23 @@ export const focusUnlessMoved = (
 };
 
 /**
+ * A retry that takes care of the keyboard focus. Only `retryWithFocus` makes
+ * one, so a notice with "Erneut versuchen" can't be given a bare `refetch`.
+ */
+export type FocusedRetry = (() => Promise<void>) & {
+  readonly keepsFocus: true;
+};
+
+/**
  * Lädt erneut und fokussiert bei Erfolg das Ziel. Der Hinweis mit „Erneut
  * versuchen“ verschwindet nach einem erfolgreichen Neuladen samt Knopf; ohne
  * das fiele der Tastaturfokus an den Seitenanfang.
  */
-export const retryWithFocus =
-  (
-    refetch: () => Promise<{ readonly isSuccess: boolean }>,
-    target: { readonly current: HTMLElement | null },
-  ) =>
-  (): Promise<void> => {
+export const retryWithFocus = (
+  refetch: () => Promise<{ readonly isSuccess: boolean }>,
+  target: { readonly current: HTMLElement | null },
+): FocusedRetry => {
+  const retry = (): Promise<void> => {
     const origin = document.activeElement;
     return refetch().then((result) => {
       if (result.isSuccess) {
@@ -31,3 +38,5 @@ export const retryWithFocus =
       }
     });
   };
+  return Object.assign(retry, { keepsFocus: true } as const);
+};
