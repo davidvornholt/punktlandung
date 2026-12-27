@@ -108,7 +108,7 @@ const BarLabels = ({
 }: {
   readonly groups: ReadonlyArray<ArtGroup>;
 }) => (
-  <p className="mb-1.5 flex justify-between gap-3 whitespace-nowrap text-ink-soft text-xs">
+  <p className="mb-1.5 flex flex-wrap justify-between gap-x-3 text-ink-soft text-xs min-[20rem]:whitespace-nowrap">
     {groups.map((group) =>
       group.bereich === null ? (
         <span key="liste">Eine gemeinsame Liste</span>
@@ -138,7 +138,7 @@ const ArtLegend = ({
       >
         {group.discs.map((disc) => (
           <li
-            className="flex items-center gap-1 whitespace-nowrap text-sm"
+            className="flex items-center gap-1 text-sm min-[20rem]:whitespace-nowrap"
             key={disc.kind}
           >
             <ArtGlyph disc={disc} />
@@ -168,7 +168,7 @@ export const GewichtungFigure = ({
   return (
     <div
       aria-hidden="true"
-      className="grid @min-[36rem]:grid-cols-[14rem_minmax(0,1fr)] items-center gap-x-8 gap-y-3"
+      className="grid @min-[36rem]:grid-cols-[14rem_minmax(0,1fr)] grid-cols-1 items-center gap-x-8 gap-y-3"
     >
       <div>
         <BarLabels groups={groups} />

@@ -111,7 +111,7 @@ export const LeistungActions = ({
         />
       ) : (
         // On a phone the first button takes the room beside "Löschen"; on a tablet held upright that would be most of the page, so it stops growing.
-        <div className="desk:flex grid grid-cols-[minmax(0,24rem)_auto] desk:flex-wrap justify-start gap-2">
+        <div className="desk:flex flex grid-cols-[minmax(0,24rem)_auto] flex-wrap justify-start gap-2 min-[20rem]:grid">
           <button
             className={buttonClass(graded ? 'secondary' : 'primary')}
             onClick={onEnter}

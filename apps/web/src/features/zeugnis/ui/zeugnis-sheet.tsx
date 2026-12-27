@@ -11,7 +11,7 @@ import { Jahresvorschau } from './jahresvorschau.tsx';
 import { figureLabel, zeugnisRuler } from './zeugnis-model.ts';
 import { ZeugnisTable } from './zeugnis-table.tsx';
 import { legendClass } from './zeugnis-table-classes.ts';
-import { legendTexts } from './zeugnis-text.ts';
+import { legendTexts, magnifierText } from './zeugnis-text.ts';
 
 /** The figure and the table of a Halbjahr in which at least one Fach has a Note. */
 const Halbjahresnoten = ({
@@ -51,7 +51,7 @@ const Halbjahresnoten = ({
         />
       </figure>
       <div className="@container desk:mt-9 mt-6">
-        <div className="grid @[60rem]:grid-cols-[minmax(0,1fr)_16.875rem] items-start gap-x-18 gap-y-2">
+        <div className="grid @[60rem]:grid-cols-[minmax(0,1fr)_16.875rem] grid-cols-1 items-start gap-x-18 gap-y-2">
           <ZeugnisTable
             highlightId={highlightId}
             onHighlight={setHighlightId}
@@ -61,6 +61,7 @@ const Halbjahresnoten = ({
             {legendTexts(zeugnis.system).map((text) => (
               <p key={text}>{text}</p>
             ))}
+            <p className="max-[20rem]:hidden">{magnifierText}</p>
           </div>
         </div>
       </div>

@@ -118,7 +118,7 @@ export const GewichtungField = ({
   const percent = verhaeltnis === null ? null : verhaeltnisProzent(verhaeltnis);
   return (
     <div className="@container">
-      <div className="grid @min-[60rem]:grid-cols-[minmax(0,1fr)_34.5rem] @min-[60rem]:gap-x-8 gap-y-7">
+      <div className="grid @min-[60rem]:grid-cols-[minmax(0,1fr)_34.5rem] grid-cols-1 @min-[60rem]:gap-x-8 gap-y-7">
         <fieldset className="@container min-w-0">
           <legend className="font-bold text-lg">Gewichtung</legend>
           <p className={`mt-1 max-w-[60ch] ${hintClass}`}>
@@ -154,7 +154,7 @@ export const GewichtungField = ({
             {gewichtungsSaetze(state.gewichtung).join(', ')}.
           </p>
         </fieldset>
-        <div className="@min-[60rem]:sticky @min-[60rem]:top-24 @min-[60rem]:self-start bg-paper desk:p-5 p-4">
+        <div className="@min-[60rem]:sticky @min-[60rem]:top-24 @min-[60rem]:self-start bg-paper desk:p-5 py-4 min-[20rem]:p-4">
           <CalculationExample gewichtung={state.gewichtung} system={system} />
         </div>
       </div>

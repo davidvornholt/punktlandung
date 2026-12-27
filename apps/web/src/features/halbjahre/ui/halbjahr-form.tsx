@@ -76,7 +76,7 @@ const klassenstufeCorrectionText = (
 const Readout = ({ values }: { readonly values: HalbjahrFormValues }) => (
   <div className="desk:col-start-2 desk:row-span-3 desk:row-start-1 desk:block flex flex-wrap items-center gap-x-6 gap-y-2 desk:self-start border-line-soft border-t desk:border-t-0 desk:border-l desk:pt-0 pt-4 desk:pl-8">
     <p className="font-bold text-4xl">{formatHalbjahrLabel(values)}</p>
-    <dl className="desk:mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 desk:gap-y-1 gap-y-0.5">
+    <dl className="desk:mt-4 grid-cols-[auto_minmax(0,1fr)] gap-x-4 desk:gap-y-1 gap-y-0.5 min-[20rem]:grid">
       <dt className={hintClass}>Schuljahr</dt>
       <dd>{values.schoolYear}</dd>
       <dt className={hintClass}>Beginn</dt>
@@ -103,7 +103,7 @@ const HeaderFields = ({
   // The three fields stand in one line only where the form's column has the
   // room, which the readout beside it decides, not the width of the window.
   <div className="@container desk:col-start-1">
-    <div className="grid @[34rem]:grid-cols-[11rem_8.5rem_minmax(0,1fr)] grid-cols-2 gap-4">
+    <div className="grid @[34rem]:grid-cols-[11rem_8.5rem_minmax(0,1fr)] grid-cols-1 gap-4 min-[20rem]:grid-cols-2">
       <label className={labelClass}>
         Klassenstufe
         <select
@@ -138,13 +138,14 @@ const HeaderFields = ({
         </select>
       </label>
       <Segmented
-        className="@[34rem]:col-span-1 col-span-2 max-w-[17rem]"
+        className="@[34rem]:col-span-1 max-w-[17rem] min-[20rem]:col-span-2"
         legend="Halbjahr"
         name="halbjahr-half"
         onChange={(half) => onUpdate({ half: half === '2' ? 2 : 1 })}
         options={halves}
         showLegend={true}
         value={values.half === 2 ? '2' : '1'}
+        wraps={true}
       />
     </div>
   </div>

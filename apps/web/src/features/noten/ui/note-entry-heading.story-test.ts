@@ -1,10 +1,10 @@
 import { expect, test as it } from '@playwright/test';
-import { chooser } from './noten-list.story-locators.ts';
 import {
   doubleTextSize,
   normalTextSize,
   setTextSize,
-} from './text-size.story-fixtures.ts';
+} from '#/shared/ui/text-size.story-fixtures.ts';
+import { chooser } from './noten-list.story-locators.ts';
 
 const phone = { width: 320, height: 640 };
 /** Text a quarter larger than normal. */

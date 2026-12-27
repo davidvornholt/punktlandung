@@ -9,6 +9,14 @@ export const headClass =
 export const cellClass =
   'h-[2.9375rem] px-1 py-1.5 align-middle desk:h-[3.0625rem] desk:px-2.5 desk:py-[0.4375rem]';
 
+/**
+ * With enlarged text on a small phone the columns do not fit beside each
+ * other. The table then scrolls inside its own place instead of widening the
+ * page, and the name of a Fach keeps enough room to be read as a word.
+ */
+export const tableRoomClass =
+  'min-w-0 max-[20rem]:overflow-x-auto max-[20rem]:[&_th:first-child]:min-w-[7rem]';
+
 export const rowClass =
   'border-line-soft border-t first:border-ink first:border-t-[1.5px]';
 

@@ -27,7 +27,7 @@ export const inlineInputClass = inputLook;
  * size here.
  */
 const buttonShape =
-  'inline-flex items-center justify-center gap-2 border-[1.5px] whitespace-nowrap transition-[background-color,border-color,color,translate] duration-150 ease-standard not-disabled:not-aria-disabled:active:translate-y-px disabled:cursor-default disabled:opacity-45 aria-disabled:cursor-default aria-disabled:opacity-45';
+  'inline-flex items-center justify-center gap-2 border-[1.5px] min-[20rem]:whitespace-nowrap transition-[background-color,border-color,color,translate] duration-150 ease-standard not-disabled:not-aria-disabled:active:translate-y-px disabled:cursor-default disabled:opacity-45 aria-disabled:cursor-default aria-disabled:opacity-45';
 
 /* A button that is disabled does not answer the pointer, so every hover is guarded. */
 const buttonLooks = {

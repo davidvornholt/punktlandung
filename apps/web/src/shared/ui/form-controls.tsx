@@ -79,7 +79,7 @@ export const Radio = ({
         type="radio"
       />
       {described ? (
-        <span className="flex flex-col gap-0.5">
+        <span className="flex min-w-0 flex-col gap-0.5">
           <span>{children}</span>
           <span className="text-ink-soft text-sm" id={descriptionId}>
             {description}

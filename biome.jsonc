@@ -102,6 +102,18 @@
       }
     },
     {
+      // Runs in Playwright's Node.js process, not in the browser: it lists the
+      // story files, so a new story is checked without being named anywhere.
+      "includes": ["apps/web/src/shared/ui/story-overflow.story-test.ts"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noNodejsModules": "off"
+          }
+        }
+      }
+    },
+    {
       // App-owned operational scripts are Bun boundaries like the canonical
       // root scripts covered by biome.base.jsonc: the `Bun` global comes from
       // the Bun runtime (typed via @types/bun), and PORT is a runtime-only

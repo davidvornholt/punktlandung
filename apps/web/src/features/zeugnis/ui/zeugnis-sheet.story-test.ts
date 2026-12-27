@@ -127,9 +127,9 @@ it('zeigt im Sechsersystem Viertelnoten und die Jahresvorschau mit Grenzfällen'
     'keine Note zählt',
   ]);
   await expect(
-    component.getByText('genau auf einer Grenze zählt die schlechtere Note', {
-      exact: false,
-    }),
+    component.getByText(
+      'Genau auf der Grenze zwischen zwei Noten zählt die schlechtere.',
+    ),
   ).toBeVisible();
   await expect(component.locator('[data-part="fulcrum-value-big"]')).toHaveText(
     '2,7',

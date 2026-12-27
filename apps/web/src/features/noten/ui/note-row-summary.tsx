@@ -53,7 +53,7 @@ const RowValue = ({
   if (leistung.status === 'graded') {
     const [figure, unit] = formatNote(leistung.wert, system).split(' ');
     return (
-      <span className="whitespace-nowrap text-[0.90625rem]">
+      <span className="whitespace-nowrap text-[0.90625rem] max-[20rem]:col-start-3 max-[20rem]:row-start-1">
         <b className="text-[1.375rem] leading-none" data-row-value="">
           {figure}
         </b>
@@ -105,7 +105,7 @@ export const RowSummary = ({
       share={standing.share}
       state={standing.state}
     />
-    <span className="min-w-0">
+    <span className="min-w-0 max-[20rem]:col-span-full max-[20rem]:row-start-2">
       <span className="wrap-break-word block hyphens-auto leading-[1.3]">
         <b className="decoration-[1.5px] underline-offset-[3px] group-hover:underline">
           {leistungsartLabel[leistung.kind]}

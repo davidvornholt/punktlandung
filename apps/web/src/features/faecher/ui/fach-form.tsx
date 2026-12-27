@@ -79,7 +79,7 @@ export const FachForm = ({
       {scope === undefined ? null : (
         <p className={`mt-1 ${hintClass}`}>{scope}</p>
       )}
-      <div className="mt-4 grid max-w-[36rem] grid-cols-[minmax(0,1fr)_6.5rem] gap-4">
+      <div className="mt-4 grid max-w-[36rem] grid-cols-1 gap-4 min-[20rem]:grid-cols-[minmax(0,1fr)_6.5rem]">
         <label className={labelClass}>
           Name
           <input
