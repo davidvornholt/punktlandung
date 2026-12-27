@@ -1,5 +1,6 @@
 import { Schema } from 'effect';
 
+import { TypedText } from '#/shared/db/typed-text.ts';
 import { leistungsarten } from '#/shared/noten/notenwert.ts';
 
 export const notenLimits = {
@@ -29,7 +30,7 @@ export const NotenFields = Schema.Struct({
     Schema.isLessThanOrEqualTo(notenLimits.maxGewichtung),
   ),
   datum: Schema.String.check(Schema.isPattern(isoDatePattern)),
-  notiz: Schema.NullOr(Schema.String),
+  notiz: Schema.NullOr(TypedText),
 });
 
 export type NotenFields = typeof NotenFields.Type;
