@@ -113,7 +113,7 @@ const FachRow = ({
       className="border-line border-t desk:py-5 py-4 first:border-t-0"
       data-fach-row={fach.id}
     >
-      <div className="grid desk:grid-cols-[12.5rem_minmax(0,1fr)_auto] grid-cols-[minmax(0,1fr)_auto] items-start gap-x-6 gap-y-3 max-[20rem]:flex max-[20rem]:flex-col">
+      <div className="grid desk:grid-cols-[12.5rem_minmax(0,1fr)_auto] grid-cols-[minmax(0,1fr)_auto] items-start gap-x-6 gap-y-3 max-[20rem]:flex max-[20rem]:flex-col max-[20rem]:items-stretch">
         <div className="min-w-0 desk:pt-1">
           <h3 className="wrap-break-word hyphens-auto font-bold text-lg">
             {fach.name}

@@ -88,7 +88,7 @@ const Bracket = ({ bracket }: { readonly bracket: TimelineBracket }) => {
       />
       {caption === null ? null : (
         <text
-          className="fill-ink-soft text-[11.5px]"
+          className="fill-ink-soft text-2xs max-[20rem]:text-[11.5px]"
           textAnchor="middle"
           x={middle}
           y={frame.captionBaseline}
@@ -107,7 +107,7 @@ const Today = ({
 }) => (
   <g>
     <text
-      className="font-bold text-[11.5px]"
+      className="font-bold text-2xs max-[20rem]:text-[11.5px]"
       textAnchor="middle"
       x={today.labelX}
       y={frame.todayBaseline}
@@ -159,7 +159,7 @@ const Figure = ({
     {layout.today === null ? null : <Today today={layout.today} />}
     {layout.names.map((name) => (
       <text
-        className="font-bold text-[12.5px]"
+        className="font-bold text-xs max-[20rem]:text-[12.5px]"
         key={name.id}
         textAnchor="middle"
         x={name.x}

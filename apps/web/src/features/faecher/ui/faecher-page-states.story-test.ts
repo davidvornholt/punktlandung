@@ -1,6 +1,12 @@
 import type * as playwright from '@playwright/test';
 import { expect, test as it } from '@playwright/test';
 
+import {
+  doubleTextSize,
+  normalTextSize,
+  setTextSize,
+} from '#/shared/ui/text-size.story-fixtures.ts';
+
 const story = (name: string) =>
   `features/faecher/ui/faecher-page-states/${name}`;
 
@@ -233,4 +239,26 @@ it('sends to the Einstellungen while there is no Halbjahr', async ({
     component.getByRole('button', { name: 'Fach anlegen' }),
   ).toHaveCount(0);
   await expect(component.getByRole('radio')).toHaveCount(0);
+});
+
+it.describe('at double text size on a small phone', () => {
+  it.afterEach(async ({ page }) => {
+    await setTextSize(page, normalTextSize);
+  });
+
+  it('gives the Gewichtung of a Fach the whole width of its row', async ({
+    mount,
+    page,
+  }) => {
+    await page.setViewportSize({ height: 568, width: 320 });
+    await setTextSize(page, doubleTextSize);
+    const component = await mount(story('Schuljahre'));
+    const row = component.locator('[data-fach-row]').first();
+    const figure = row.locator('div[aria-hidden="true"]').first();
+    const [rowBox, figureBox] = await Promise.all([
+      row.boundingBox(),
+      figure.boundingBox(),
+    ]);
+    expect(figureBox?.width).toBe(rowBox?.width);
+  });
 });
