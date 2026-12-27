@@ -55,6 +55,11 @@ const LeistungPage = () => {
       leistungId={id}
       leistungOperations={liveLeistungOperations}
       notenOperations={liveNotenOperations}
+      refetchFaecher={
+        faecherQuery.isError && faecherQuery.data === undefined
+          ? faecherQuery.refetch
+          : null
+      }
       onDeleted={({ fachId, halbjahrId }) =>
         navigate({
           search: { halbjahr: halbjahrId, fach: fachId },
