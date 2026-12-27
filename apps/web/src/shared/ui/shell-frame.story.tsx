@@ -133,11 +133,11 @@ const standaloneAddress = {
 
 type StandaloneBehaviour = {
   /** `loadError` fails to load its page once, so trying again succeeds. */
-  readonly view: keyof typeof standaloneAddress;
+  readonly view?: keyof typeof standaloneAddress;
 };
 
 /** The pages that stand without the shell: still loading, an unknown address, a page that could not be loaded. */
-export const Standalone = ({ view }: StandaloneBehaviour) => {
+export const Standalone = ({ view = 'notFound' }: StandaloneBehaviour) => {
   const [router] = useState(() => {
     let loads = 0;
     const rootRoute = createRootRoute({

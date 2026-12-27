@@ -46,6 +46,18 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  /*
+   * A phone whose reader has enlarged the text: fewer than 20rem fit across
+   * it. There a word may break, and hyphenates where the browser can, instead
+   * of pushing its row past the edge of the screen.
+   */
+  @media (width < 20rem) {
+    body {
+      hyphens: auto;
+      overflow-wrap: break-word;
+    }
+  }
+
   @media (width >= 51.3125rem) {
     html {
       scroll-padding-block-end: 1rem;

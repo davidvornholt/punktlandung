@@ -1,11 +1,11 @@
 import type * as playwright from '@playwright/test';
 import { expect, test as it } from '@playwright/test';
-import { entryForm } from './noten-list.story-locators.ts';
 import {
   doubleTextSize,
   normalTextSize,
   setTextSize,
-} from './text-size.story-fixtures.ts';
+} from '#/shared/ui/text-size.story-fixtures.ts';
+import { entryForm } from './noten-list.story-locators.ts';
 
 type Locator = playwright.Locator;
 type Page = playwright.Page;

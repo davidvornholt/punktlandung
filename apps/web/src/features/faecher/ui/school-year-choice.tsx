@@ -35,7 +35,7 @@ export const SchoolYearChoice = ({
     onChange(schoolYear);
   };
   return (
-    <div ref={hostRef}>
+    <div className="max-w-full" ref={hostRef}>
       {sorted.length > limits.segments ? (
         <label className={labelClass}>
           Schuljahr

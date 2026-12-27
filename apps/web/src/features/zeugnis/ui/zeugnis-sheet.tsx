@@ -51,7 +51,7 @@ const Halbjahresnoten = ({
         />
       </figure>
       <div className="@container desk:mt-9 mt-6">
-        <div className="grid @[60rem]:grid-cols-[minmax(0,1fr)_16.875rem] items-start gap-x-18 gap-y-2">
+        <div className="grid @[60rem]:grid-cols-[minmax(0,1fr)_16.875rem] grid-cols-1 items-start gap-x-18 gap-y-2">
           <ZeugnisTable
             highlightId={highlightId}
             onHighlight={setHighlightId}

@@ -8,6 +8,7 @@ import {
   headClass,
   legendClass,
   rowClass,
+  tableRoomClass,
 } from './zeugnis-table-classes.ts';
 
 /**
@@ -24,42 +25,44 @@ export const Jahresvorschau = ({
 }) => (
   <section className="@container mt-11">
     <SectionHeader title={`Jahresvorschau ${schoolYear}`} />
-    <div className="grid @[60rem]:grid-cols-[minmax(0,1fr)_16.875rem] items-start gap-x-18 gap-y-2">
-      <table className="w-full border-collapse">
-        <caption className="sr-only">
-          Jahresvorschau für das Schuljahr {schoolYear}
-        </caption>
-        <thead>
-          <tr>
-            <th className={`${headClass} text-left`} scope="col">
-              Fach
-            </th>
-            <th className={`${headClass} text-right`} scope="col">
-              Jahresnote
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr className={rowClass} key={row.fachId}>
-              <th
-                className={`${cellClass} ${fachNameClass} text-left font-bold desk:text-lg`}
-                scope="row"
-              >
-                <FachName row={row} />
+    <div className="grid @[60rem]:grid-cols-[minmax(0,1fr)_16.875rem] grid-cols-1 items-start gap-x-18 gap-y-2">
+      <div className={tableRoomClass}>
+        <table className="w-full border-collapse">
+          <caption className="sr-only">
+            Jahresvorschau für das Schuljahr {schoolYear}
+          </caption>
+          <thead>
+            <tr>
+              <th className={`${headClass} text-left`} scope="col">
+                Fach
               </th>
-              <td className={`${cellClass} whitespace-nowrap text-right`}>
-                {row.grenzfall ? (
-                  <span className="mr-3 text-sm">
-                    <Flag>Grenzfall</Flag>
-                  </span>
-                ) : null}
-                <b className="text-2xl">{row.note}</b>
-              </td>
+              <th className={`${headClass} text-right`} scope="col">
+                Jahresnote
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr className={rowClass} key={row.fachId}>
+                <th
+                  className={`${cellClass} ${fachNameClass} text-left font-bold desk:text-lg`}
+                  scope="row"
+                >
+                  <FachName row={row} />
+                </th>
+                <td className={`${cellClass} whitespace-nowrap text-right`}>
+                  {row.grenzfall ? (
+                    <span className="mr-3 text-sm">
+                      <Flag>Grenzfall</Flag>
+                    </span>
+                  ) : null}
+                  <b className="text-2xl">{row.note}</b>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <div className={legendClass}>
         <p>
           Eine Orientierung aus allen Leistungen beider Halbjahre unter den

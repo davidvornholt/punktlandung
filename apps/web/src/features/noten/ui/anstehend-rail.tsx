@@ -83,12 +83,12 @@ const RailItem = ({ leistung }: { readonly leistung: UpcomingLeistung }) => {
         {whenText(leistung)}
       </span>
       {missing ? (
-        <span className="col-span-2 desk:col-span-1 col-start-2 desk:col-start-3 desk:row-span-2 desk:row-start-1 desk:mt-0 mt-1 desk:block flex items-center gap-2.5 whitespace-nowrap desk:text-right text-ink-soft text-sm">
+        <span className="col-span-2 desk:col-span-1 col-start-2 desk:col-start-3 desk:row-span-2 desk:row-start-1 desk:mt-0 mt-1 desk:block flex flex-wrap items-center gap-x-2.5 desk:text-right text-ink-soft text-sm min-[20rem]:whitespace-nowrap">
           <Flag>Note fehlt noch</Flag>
           <span className="desk:mt-0.5 desk:block">{sinceText(leistung)}</span>
         </span>
       ) : (
-        <b className="col-start-3 desk:row-span-2 desk:row-start-1 whitespace-nowrap text-right font-bold desk:text-lg text-ui">
+        <b className="col-start-2 desk:row-span-2 desk:row-start-1 font-bold desk:text-lg text-ui min-[20rem]:col-start-3 min-[20rem]:whitespace-nowrap min-[20rem]:text-right">
           {relativeDayText(leistung.tageBis)}
         </b>
       )}

@@ -97,34 +97,37 @@ export const CalculationExample = ({
         today={noDate}
         variant="bench"
       />
-      <table className="mt-3 w-full border-collapse text-sm">
-        <caption className="sr-only">
-          Die Noten des Rechenbeispiels und ihr Anteil am Schnitt
-        </caption>
-        <thead>
-          <tr className="text-ink-soft text-xs">
-            <th className="pb-1.5 text-left font-normal" scope="col">
-              Leistungsart
-            </th>
-            <th className="pb-1.5 text-left font-normal" scope="col">
-              Noten
-            </th>
-            <th className="pb-1.5 text-right font-normal" scope="col">
-              Zählt
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {example.rows.map((row) => (
-            <ExampleRowView
-              highlightId={highlightId}
-              key={row.kind}
-              onHighlight={setHighlightId}
-              row={row}
-            />
-          ))}
-        </tbody>
-      </table>
+      {/* With enlarged text on a small phone the table scrolls in its own place instead of widening the page. */}
+      <div className="mt-3 max-[20rem]:overflow-x-auto">
+        <table className="w-full border-collapse text-sm">
+          <caption className="sr-only">
+            Die Noten des Rechenbeispiels und ihr Anteil am Schnitt
+          </caption>
+          <thead>
+            <tr className="text-ink-soft text-xs">
+              <th className="pb-1.5 text-left font-normal" scope="col">
+                Leistungsart
+              </th>
+              <th className="pb-1.5 text-left font-normal" scope="col">
+                Noten
+              </th>
+              <th className="pb-1.5 text-right font-normal" scope="col">
+                Zählt
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {example.rows.map((row) => (
+              <ExampleRowView
+                highlightId={highlightId}
+                key={row.kind}
+                onHighlight={setHighlightId}
+                row={row}
+              />
+            ))}
+          </tbody>
+        </table>
+      </div>
       <p className="border-line-soft border-t pt-2.5 text-sm">
         {example.wertungsbereiche === null ? null : (
           <span className="block text-ink-soft">

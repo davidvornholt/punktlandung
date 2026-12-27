@@ -161,7 +161,7 @@ export const GewichtungRow = ({
 }) => (
   <fieldset className="border-line-soft border-t py-3">
     <legend className="sr-only">{leistungsartLabel[kind]}</legend>
-    <div className="grid @min-[26rem]:grid-cols-[8.25rem_minmax(0,1fr)] gap-x-4 gap-y-2">
+    <div className="grid @min-[26rem]:grid-cols-[8.25rem_minmax(0,1fr)] grid-cols-1 gap-x-4 gap-y-2">
       <p aria-hidden={true} className="flex items-center gap-2 font-bold">
         {disc === undefined ? null : <ArtGlyph disc={disc} />}
         {leistungsartLabel[kind]}

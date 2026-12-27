@@ -55,7 +55,7 @@ const FachHead = ({
   readonly meta: ReadonlyArray<string>;
   readonly onAdd: () => void;
 }) => (
-  <div className="desk:flex grid grid-cols-[minmax(0,1fr)_auto] items-baseline desk:gap-x-4 gap-x-3 gap-y-0.5">
+  <div className="desk:flex grid-cols-[minmax(0,1fr)_auto] items-baseline desk:gap-x-4 gap-x-3 gap-y-0.5 min-[20rem]:grid">
     <h2
       // A Fach name is often one long word, and on a phone it shares its line with the button.
       className="wrap-break-word min-w-0 hyphens-auto font-bold desk:text-2xl text-[1.375rem] tracking-[-0.01em]"
@@ -71,7 +71,7 @@ const FachHead = ({
     </p>
     {group.archived ? null : (
       <button
-        className={`${buttonClass('secondary', 'compact')} desk:ml-auto self-center ${entering ? 'invisible' : ''}`}
+        className={`${buttonClass('secondary', 'compact')} mt-2 desk:ml-auto self-center min-[20rem]:mt-0 ${entering ? 'invisible' : ''}`}
         data-add-note={group.id}
         onClick={onAdd}
         type="button"

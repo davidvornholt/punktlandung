@@ -195,7 +195,7 @@ export const Entry = () => {
         today={today}
         variant="bench"
       />
-      <div className="mt-4 flex gap-2">
+      <div className="mt-4 flex flex-wrap gap-2">
         <button
           className={primaryButtonClass}
           onClick={() => {

@@ -163,7 +163,7 @@ export const VerhaeltnisChoice = ({
               </span>
               {quickChoices.map((group) => (
                 <span
-                  className="flex gap-1.5"
+                  className="flex flex-wrap gap-1.5"
                   key={group.map(formatVerhaeltnis).join(' ')}
                 >
                   {group.map((choice) => (

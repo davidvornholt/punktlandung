@@ -231,7 +231,7 @@ export const HalbjahrRow = (props: RowProps) => {
       onPointerLeave={() => props.onHighlight(null)}
     >
       <HalbjahrSwatch look={look} />
-      <div className="desk:block flex items-baseline gap-2">
+      <div className="desk:block flex min-w-0 items-baseline gap-x-2 max-[20rem]:flex-wrap">
         <h3 className="font-bold text-lg">{formatHalbjahrLabel(halbjahr)}</h3>
         <p className="text-ink-soft text-xs">{halbjahr.schoolYear}</p>
       </div>
@@ -252,7 +252,7 @@ export const HalbjahrRow = (props: RowProps) => {
           ·
         </span>
         {/* At desk width what is still awaited stands under the Noten, as the remark stands under the dates. */}
-        <div className="desk:col-start-5 desk:row-start-1 desk:block flex gap-x-1.5">
+        <div className="desk:col-start-5 desk:row-start-1 desk:block flex flex-wrap gap-x-1.5">
           <p className="desk:text-base">{holds.noten}</p>
           {holds.pending === null ? null : (
             <>

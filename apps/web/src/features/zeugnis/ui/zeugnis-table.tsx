@@ -10,6 +10,7 @@ import {
   fachNameClass,
   headClass,
   rowClass,
+  tableRoomClass,
 } from './zeugnis-table-classes.ts';
 import { noteParts } from './zeugnis-text.ts';
 
@@ -109,7 +110,9 @@ const FachRow = ({
             text={noteParts(formatNote(row.schnitt, system)).figure}
           />
         </td>
-        <td className={`${cellClass} desk:w-[11.875rem] w-[6.75rem]`}>
+        <td
+          className={`${cellClass} desk:w-[11.875rem] w-[6.75rem] max-[20rem]:hidden`}
+        >
           <RoundingMagnifier
             halbjahresnote={row.halbjahresnote}
             schnitt={row.schnitt}
@@ -146,38 +149,43 @@ export const ZeugnisTable = ({
   readonly onHighlight: (id: string | null) => void;
   readonly zeugnis: Zeugnis;
 }) => (
-  <table className="w-full border-collapse">
-    <caption className="sr-only">Halbjahresnoten in {zeugnis.label}</caption>
-    <thead>
-      <tr>
-        <th className={`${headClass} text-left`} scope="col">
-          Fach
-        </th>
-        <th className={`${headClass} ${countClass}`} scope="col">
-          Noten
-        </th>
-        <th className={`${headClass} text-right`} scope="col">
-          <Heading long="Fachschnitt" short="Schnitt" />
-        </th>
-        <th className={`${headClass} text-center`} scope="col">
-          <Heading long="Gerundet auf" short="Gerundet" />
-        </th>
-        <th className={`${headClass} text-right`} scope="col">
-          <Heading long="Halbjahresnote" short="Note" />
-        </th>
-      </tr>
-    </thead>
-    <tbody>
-      {zeugnis.zeilen.map((row) => (
-        <FachRow
-          highlighted={row.fachId === highlightId}
-          key={row.fachId}
-          onHighlight={onHighlight}
-          row={row}
-          system={zeugnis.system}
-          termId={zeugnis.termId}
-        />
-      ))}
-    </tbody>
-  </table>
+  <div className={tableRoomClass}>
+    <table className="w-full border-collapse">
+      <caption className="sr-only">Halbjahresnoten in {zeugnis.label}</caption>
+      <thead>
+        <tr>
+          <th className={`${headClass} text-left`} scope="col">
+            Fach
+          </th>
+          <th className={`${headClass} ${countClass}`} scope="col">
+            Noten
+          </th>
+          <th className={`${headClass} text-right`} scope="col">
+            <Heading long="Fachschnitt" short="Schnitt" />
+          </th>
+          <th
+            className={`${headClass} text-center max-[20rem]:hidden`}
+            scope="col"
+          >
+            <Heading long="Gerundet auf" short="Gerundet" />
+          </th>
+          <th className={`${headClass} text-right`} scope="col">
+            <Heading long="Halbjahresnote" short="Note" />
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {zeugnis.zeilen.map((row) => (
+          <FachRow
+            highlighted={row.fachId === highlightId}
+            key={row.fachId}
+            onHighlight={onHighlight}
+            row={row}
+            system={zeugnis.system}
+            termId={zeugnis.termId}
+          />
+        ))}
+      </tbody>
+    </table>
+  </div>
 );

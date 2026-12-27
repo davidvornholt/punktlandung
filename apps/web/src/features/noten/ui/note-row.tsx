@@ -139,7 +139,7 @@ export const NoteRow = ({
   return (
     <li
       aria-busy={rowState.pending || undefined}
-      className={`grid grid-cols-[minmax(0,1fr)_auto] items-center border-line-soft border-t transition-colors duration-100 ease-standard first:border-t-0 hover:bg-sheet data-hover:bg-sheet ${marked ? 'animate-marked' : ''}`}
+      className={`grid grid-cols-1 items-center border-line-soft border-t transition-colors duration-100 ease-standard first:border-t-0 hover:bg-sheet data-hover:bg-sheet min-[20rem]:grid-cols-[minmax(0,1fr)_auto] ${marked ? 'animate-marked' : ''}`}
       data-hover={flag(highlighted)}
       data-row={leistung.id}
       onPointerEnter={() => onHighlight(leistung.id)}
@@ -167,7 +167,7 @@ export const NoteRow = ({
             system={system}
             today={today}
           />
-          <span className="flex items-center gap-0.5 pr-1">
+          <span className="flex items-center gap-0.5 justify-self-end pr-1">
             <IconButton
               /*
                * Während eine Zeile der Liste gelöscht wird, führte der Knopf
