@@ -28,6 +28,10 @@ export type LeistungDetailProps = Pick<
   readonly leistungId: string;
   readonly leistungOperations: LeistungOperations;
   readonly notenOperations: NotenOperations;
+  /** Set when the Fächer could not be loaded: asks for them again. */
+  readonly refetchFaecher:
+    | (() => Promise<{ readonly isSuccess: boolean }>)
+    | null;
   /** ISO date. */
   readonly today: string;
 };
@@ -88,6 +92,7 @@ const noticeOf = (data: LeistungData, retry: FocusedRetry): ReactNode => {
 export const LeistungDetail = ({
   leistungId,
   leistungOperations,
+  refetchFaecher,
   today,
   ...page
 }: LeistungDetailProps) => {
@@ -98,7 +103,15 @@ export const LeistungDetail = ({
   });
   // The heading takes the keyboard when a retry removes the button that had it.
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const notice = noticeOf(data, retryWithFocus(refetch, headingRef));
+  const faecherNotice =
+    data.state === 'loaded' && refetchFaecher !== null ? (
+      <QueryError
+        onRetry={retryWithFocus(refetchFaecher, headingRef)}
+        text="Die Fächer konnten nicht geladen werden, deshalb lässt sich die Leistung gerade in kein anderes Fach verschieben. Prüfe die Verbindung und versuche es erneut."
+      />
+    ) : null;
+  const notice =
+    noticeOf(data, retryWithFocus(refetch, headingRef)) ?? faecherNotice;
   return (
     <>
       <LeistungHead

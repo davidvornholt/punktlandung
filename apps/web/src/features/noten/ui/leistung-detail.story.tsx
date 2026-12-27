@@ -194,6 +194,8 @@ const othersOf = (scenario: Scenario): ReadonlyArray<Leistung> => {
 /** How the invented server behaves. Without any of these every call succeeds at once. */
 type ServerBehaviour = {
   /** The address asks for the entry to be open. */
+  /** The Fächer of the school year fail to load the first time. */
+  readonly faecherFail?: boolean;
   readonly eintragen?: boolean;
   /** The first attempt to load the Leistung fails, the next one succeeds. */
   readonly loadFails?: boolean;
@@ -291,14 +293,21 @@ const Address = () => {
 
 type Server = ReturnType<typeof createServer>;
 
-const LeistungRoute = ({ server }: { readonly server: Server }) => {
+const LeistungRoute = ({
+  faecherFail,
+  server,
+}: {
+  readonly faecherFail: boolean;
+  readonly server: Server;
+}) => {
+  const [faecherFailed, setFaecherFailed] = useState(faecherFail);
   const { id = '' } = useParams({ strict: false });
   const { eintragen } = useSearch({ strict: false });
   const navigate = useNavigate();
   return (
     <LeistungDetail
       eintragen={eintragen === true}
-      faecher={faecher}
+      faecher={faecherFailed ? null : faecher}
       key={id}
       leistungId={id}
       leistungOperations={server.leistungOperations}
@@ -316,6 +325,14 @@ const LeistungRoute = ({ server }: { readonly server: Server }) => {
           search: {},
           to: '/noten/$id',
         })
+      }
+      refetchFaecher={
+        faecherFailed
+          ? () => {
+              setFaecherFailed(false);
+              return Promise.resolve({ isSuccess: true });
+            }
+          : null
       }
       today={today}
     />
@@ -344,7 +361,12 @@ const createStoryRouter = (server: Server, behaviour: ServerBehaviour) => {
     ),
   });
   const leistungRoute = createRoute({
-    component: () => <LeistungRoute server={server} />,
+    component: () => (
+      <LeistungRoute
+        faecherFail={behaviour.faecherFail === true}
+        server={server}
+      />
+    ),
     getParentRoute: () => rootRoute,
     path: '/noten/$id',
     validateSearch: parseLeistungSearch,

@@ -1,6 +1,6 @@
 import type * as playwright from '@playwright/test';
 import { expect, test as it } from '@playwright/test';
-import type { Ausstehend } from './leistung-detail.story.tsx';
+import type { Ausstehend, Benotet } from './leistung-detail.story.tsx';
 
 type Locator = playwright.Locator;
 
@@ -293,6 +293,20 @@ it('lädt nach einem gescheiterten Laden erneut und gibt den Fokus der Überschr
   await button(component, 'Erneut versuchen').click();
 
   await expect(heading(component, 'Klausur')).toBeFocused();
+  await expect(component.getByRole('alert')).toHaveCount(0);
+});
+
+it('sagt, wenn die Fächer fehlen, und lädt sie erneut', async ({ mount }) => {
+  const component = await mount<typeof Benotet>(story('Benotet'), {
+    faecherFail: true,
+  });
+
+  await expect(component.getByRole('alert')).toContainText(
+    'Die Fächer konnten nicht geladen werden',
+  );
+  await button(component, 'Erneut versuchen').click();
+
+  await expect(component.getByRole('heading', { level: 1 })).toBeFocused();
   await expect(component.getByRole('alert')).toHaveCount(0);
 });
 
