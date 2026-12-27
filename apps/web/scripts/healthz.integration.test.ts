@@ -12,7 +12,7 @@ import { withPostgresTestDatabase } from './postgres-test-database.ts';
 const probe = `
 import pg from 'pg';
 import { Route } from '#/routes/api/healthz.ts';
-import { runServerEffect, runtime } from '#/shared/runtime.ts';
+import { runServerEffect } from '#/shared/runtime.ts';
 import { Effect } from 'effect';
 import { SqlClient } from 'effect/sql/SqlClient';
 
@@ -54,10 +54,11 @@ try {
   result.readableAfterOutage = await readable();
 } finally {
   await admin.query('ALTER DATABASE "' + database + '" ALLOW_CONNECTIONS true');
-  await runtime.dispose();
   await admin.end();
 }
 console.log('RESULT ' + JSON.stringify(result));
+// The app's pool would keep the process alive.
+process.exit(0);
 `;
 
 const okStatus = 200;
