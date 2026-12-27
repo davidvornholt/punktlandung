@@ -58,6 +58,10 @@ export const listFaecher = (schoolYear: string) =>
     ),
   );
 
+/**
+ * Creates the Fach, or corrects it when its form was already saved and only
+ * the answer was lost.
+ */
 export const createFach = (input: FachInput) =>
   Effect.gen(function* () {
     const sql = yield* SqlClient;
@@ -69,20 +73,27 @@ export const createFach = (input: FachInput) =>
           .select({ value: max(schoolYearFachTable.sortOrder) })
           .from(schoolYearFachTable)
           .where(eq(schoolYearFachTable.schoolYear, input.schoolYear));
-        const id = crypto.randomUUID();
         const sortOrder = (highest[0]?.value ?? -1) + 1;
         const columns = toColumns(input);
-        yield* db.insert(fachTable).values({
-          id,
-          sortOrder,
-          ...columns,
-        });
-        yield* db.insert(schoolYearFachTable).values({
-          schoolYear: input.schoolYear,
-          subjectId: id,
-          sortOrder,
-          ...columns,
-        });
+        yield* db
+          .insert(fachTable)
+          .values({ id: input.id, sortOrder, ...columns })
+          .onConflictDoUpdate({ target: fachTable.id, set: columns });
+        yield* db
+          .insert(schoolYearFachTable)
+          .values({
+            schoolYear: input.schoolYear,
+            subjectId: input.id,
+            sortOrder,
+            ...columns,
+          })
+          .onConflictDoUpdate({
+            target: [
+              schoolYearFachTable.schoolYear,
+              schoolYearFachTable.subjectId,
+            ],
+            set: columns,
+          });
       }),
     );
   });

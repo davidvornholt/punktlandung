@@ -20,6 +20,7 @@ import {
 import { ZeugnisQuery } from '#/features/zeugnis/schemas/zeugnis-schema.ts';
 
 const fachInput = {
+  id: 'mathematik',
   schoolYear: '2026/27',
   name: 'Mathematik',
   shortName: 'M',
@@ -63,7 +64,7 @@ const cases: ReadonlyArray<
 > = [
   ['Fächer query', FaecherQuery, { schoolYear: '2026/27' }],
   ['Fach create', FachInput, fachInput],
-  ['Fach update', FachUpdate, { id: 'mathematik', ...fachInput }],
+  ['Fach update', FachUpdate, fachInput],
   ['Fach archive', FachId, { id: 'mathematik', schoolYear: '2026/27' }],
   ['Halbjahr create', HalbjahrInput, halbjahrInput],
   ['Halbjahr update', HalbjahrUpdate, { id: 'halbjahr-1', ...halbjahrInput }],

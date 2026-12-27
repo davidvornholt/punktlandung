@@ -6,6 +6,7 @@ import type { Leistungsart } from '#/shared/noten/notenwert.ts';
 import { FachInput, FachUpdate } from './fach-schema.ts';
 
 const inputWithCollectedKind = (kind: Leistungsart) => ({
+  id: 'mathematik',
   schoolYear: '2026/27',
   name: 'Mathematik',
   shortName: 'M',
@@ -26,6 +27,7 @@ const inputWithTestGewichtung = (
   sammlung: 'einzeln' | 'gesammelt',
   klausurGewicht = standardgewichtung.arten.klausur.gewicht,
 ) => ({
+  id: 'mathematik',
   schoolYear: '2026/27',
   name: 'Mathematik',
   shortName: 'M',

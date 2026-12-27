@@ -42,9 +42,11 @@ type FormMutation<Values> = {
   readonly reset: () => void;
 };
 
+type IdentifiedFach = FachFields & { readonly id: string };
+
 type FormMutations = {
-  readonly create: FormMutation<FachFields>;
-  readonly update: FormMutation<FachFields & { readonly id: string }>;
+  readonly create: FormMutation<IdentifiedFach>;
+  readonly update: FormMutation<IdentifiedFach>;
 };
 
 const fachFormError = ({ create, update }: FormMutations): string | null => {
@@ -126,29 +128,33 @@ const Editor = ({
   readonly onClose: () => void;
   readonly schoolYear: string;
   readonly system: Notensystem;
-}) => (
-  <FachForm
-    error={fachFormError(mutations)}
-    fach={editTarget === 'create' ? null : editTarget}
-    formRef={formRef}
-    onCancel={onClose}
-    onSave={(values) => {
-      if (editTarget === 'create') {
-        mutations.create.reset();
-        mutations.create.mutate(values);
-      } else {
-        mutations.update.reset();
-        mutations.update.mutate({ ...values, id: editTarget.id });
+}) => {
+  // Every try to save a new Fach carries the same ID, so none of them creates a second one.
+  const [newId] = useState(() => crypto.randomUUID());
+  return (
+    <FachForm
+      error={fachFormError(mutations)}
+      fach={editTarget === 'create' ? null : editTarget}
+      formRef={formRef}
+      onCancel={onClose}
+      onSave={(values) => {
+        if (editTarget === 'create') {
+          mutations.create.reset();
+          mutations.create.mutate({ ...values, id: newId });
+        } else {
+          mutations.update.reset();
+          mutations.update.mutate({ ...values, id: editTarget.id });
+        }
+      }}
+      pending={mutations.create.isPending || mutations.update.isPending}
+      scope={`Gilt für das Schuljahr ${schoolYear}.`}
+      system={system}
+      title={
+        editTarget === 'create' ? 'Neues Fach' : `${editTarget.name} bearbeiten`
       }
-    }}
-    pending={mutations.create.isPending || mutations.update.isPending}
-    scope={`Gilt für das Schuljahr ${schoolYear}.`}
-    system={system}
-    title={
-      editTarget === 'create' ? 'Neues Fach' : `${editTarget.name} bearbeiten`
-    }
-  />
-);
+    />
+  );
+};
 
 const SectionHead = ({
   children,
