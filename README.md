@@ -41,3 +41,5 @@ After migrations the host runs `bun run db:seed:preview` from `apps/web`, which 
 Previews sign in through a GitHub OAuth app used only by previews, which accepts every preview host as a callback, and only the GitHub account allowed in production can sign in. The image check verifies that the provider redirect uses the preview's HTTPS callback URL.
 
 <!-- Trial. -->
+
+<!-- Trial 2. -->
