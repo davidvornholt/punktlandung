@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1@sha256:ecfaec9ed6d810b56388c508f4121597bfbba70d41a6dfeee4d8cad5f295fc32
 
 # ---- deps (all) ----
-FROM docker.io/oven/bun:1.4.5-alpine@sha256:da816670775f4c2b4e990b6b1847cf5540dcdc721a42033dd331ce7a88ba6a3b AS deps
+FROM docker.io/oven/bun:1.5.0-alpine@sha256:7e147893b5d516a55e86dddb9e2613c9ff255533f43d88ae870f5fc86e897645 AS deps
 WORKDIR /app
 
 COPY package.json bun.lock ./
@@ -12,7 +12,7 @@ COPY packages/ui/package.json ./packages/ui/package.json
 RUN bun install --frozen-lockfile
 
 # ---- build ----
-FROM docker.io/oven/bun:1.4.5-alpine@sha256:da816670775f4c2b4e990b6b1847cf5540dcdc721a42033dd331ce7a88ba6a3b AS builder
+FROM docker.io/oven/bun:1.5.0-alpine@sha256:7e147893b5d516a55e86dddb9e2613c9ff255533f43d88ae870f5fc86e897645 AS builder
 WORKDIR /app
 
 # Bun's isolated workspace linker places resolution symlinks beside each
@@ -23,7 +23,7 @@ COPY . .
 RUN cd apps/web && bun run build
 
 # ---- deps (production only) ----
-FROM docker.io/oven/bun:1.4.5-alpine@sha256:da816670775f4c2b4e990b6b1847cf5540dcdc721a42033dd331ce7a88ba6a3b AS prod-deps
+FROM docker.io/oven/bun:1.5.0-alpine@sha256:7e147893b5d516a55e86dddb9e2613c9ff255533f43d88ae870f5fc86e897645 AS prod-deps
 WORKDIR /app
 
 COPY package.json bun.lock ./
@@ -38,7 +38,7 @@ RUN bun install --frozen-lockfile --production \
     && find node_modules/.bun -path '*/node_modules/.bin' -type d -prune -exec rm -rf '{}' +
 
 # ---- runtime ----
-FROM docker.io/oven/bun:1.4.5-alpine@sha256:da816670775f4c2b4e990b6b1847cf5540dcdc721a42033dd331ce7a88ba6a3b AS runner
+FROM docker.io/oven/bun:1.5.0-alpine@sha256:7e147893b5d516a55e86dddb9e2613c9ff255533f43d88ae870f5fc86e897645 AS runner
 WORKDIR /app/apps/web
 
 ENV NODE_ENV=production

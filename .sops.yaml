@@ -8,6 +8,7 @@ keys:
   - &github_actions_ci age1yujn0fjnupxg2yrrmf5epxvy57ryph6dtx9f2y6p8jmz9cf3g39qv4zprg
   # Main-only pr-preview environment identity; no production secrets.
   - &github_actions_preview age1fz9u0alx59qe6qn8vgx73vzdhpa05ssna2zdu2fa66kp85eskvrsj5v092
+  - &github_actions_test_results age12ymu5h34eea263cgcu4ae7t7qd5qudprzzjed5mlanffcktwr5gspn3py6
 creation_rules:
   - path_regex: secrets/dev\.yaml$
     key_groups:
@@ -32,3 +33,10 @@ creation_rules:
           - *david-z890-nixos
           - *david-x1-nixos
           - *github_actions_preview
+  # The key of the bucket in which pull requests share their test results.
+  - path_regex: secrets/test-results-ci\.yaml$
+    key_groups:
+      - age:
+          - *david-z890-nixos
+          - *david-x1-nixos
+          - *github_actions_test_results
