@@ -116,7 +116,7 @@ const useMemoryOperations = ({
       create: ({ schoolYear, ...fields }) =>
         write(schoolYear, (current) => [
           ...current,
-          { ...fields, id: `neu-${current.length}`, sortOrder: current.length },
+          { ...fields, sortOrder: current.length },
         ]),
       list: (schoolYear) => Promise.resolve(storeRef.current[schoolYear] ?? []),
       listHalbjahre: () => halbjahre,

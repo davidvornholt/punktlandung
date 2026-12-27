@@ -7,6 +7,7 @@ import { FachgewichtungSchema } from '#/shared/noten/fach-gewichtung.ts';
 export const fachLimits = {
   nameMax: 100,
   maxShortName: 10,
+  maxIdLength: 64,
 } as const;
 
 export const FachFields = Schema.Struct({
@@ -24,6 +25,15 @@ export const FachFields = Schema.Struct({
 export type FachFields = typeof FachFields.Type;
 
 export const FachInput = Schema.Struct({
+  /**
+   * The form makes it once and sends it with every try to save, so a save
+   * that is repeated because its answer was lost finds its Fach instead of
+   * creating a second one.
+   */
+  id: Schema.String.check(
+    Schema.isMinLength(1),
+    Schema.isMaxLength(fachLimits.maxIdLength),
+  ),
   schoolYear: Schema.String,
   ...FachFields.fields,
 });
@@ -31,8 +41,8 @@ export const FachInput = Schema.Struct({
 export type FachInput = typeof FachInput.Type;
 
 export const FachUpdate = Schema.Struct({
-  id: Schema.String,
   ...FachInput.fields,
+  id: Schema.String,
 });
 
 export type FachUpdate = typeof FachUpdate.Type;

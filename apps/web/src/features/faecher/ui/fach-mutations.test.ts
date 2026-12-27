@@ -63,12 +63,14 @@ describe('fachMutationOptions', () => {
   /** Alle drei Mutationen gehören zum gewählten Schuljahr, nicht zu allen. */
   it('schickt jede Mutation mit dem gewählten Schuljahr an den Server', async () => {
     const all = options(seeded(), () => undefined);
-    const fields = { name: 'Latein', shortName: 'L' } as unknown as Parameters<
-      typeof all.create.mutationFn
-    >[0];
+    const fields = {
+      id: 'latein',
+      name: 'Latein',
+      shortName: 'L',
+    } as unknown as Parameters<typeof all.create.mutationFn>[0];
 
     await all.create.mutationFn(fields);
-    await all.update.mutationFn({ ...fields, id: 'latein' });
+    await all.update.mutationFn(fields);
     await all.archive.mutationFn('latein');
 
     expect(operations.create).toHaveBeenCalledWith({
@@ -77,7 +79,6 @@ describe('fachMutationOptions', () => {
     });
     expect(operations.update).toHaveBeenCalledWith({
       ...fields,
-      id: 'latein',
       schoolYear: '2026/27',
     });
     expect(operations.archive).toHaveBeenCalledWith({

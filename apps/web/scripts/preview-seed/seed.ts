@@ -112,9 +112,10 @@ const applySchoolYear = (year: SampleSchoolYear) =>
     }
     for (const fach of year.addedFaecher) {
       yield* createFach(
-        yield* Schema.decodeUnknownEffect(FachInput)(
-          fachFields(year.schoolYear, fach),
-        ),
+        yield* Schema.decodeUnknownEffect(FachInput)({
+          id: crypto.randomUUID(),
+          ...fachFields(year.schoolYear, fach),
+        }),
       );
     }
     const fachIds = new Map(

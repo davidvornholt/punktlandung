@@ -28,6 +28,7 @@ const invalidTestGewichtungen = [
 ] as const;
 
 const withTestGewichtung = (gewichtung: number) => ({
+  id: 'mathematik',
   schoolYear: '2026/27',
   name: 'Mathematik',
   shortName: 'M',

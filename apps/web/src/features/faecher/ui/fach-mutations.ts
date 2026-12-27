@@ -30,7 +30,7 @@ export const fachMutationOptions = ({
       onSuccess: refresh,
     },
     create: {
-      mutationFn: (values: FachFields) =>
+      mutationFn: (values: FachFields & { readonly id: string }) =>
         operations.create({ ...values, schoolYear }),
       onSuccess: closeOnSuccess,
     },

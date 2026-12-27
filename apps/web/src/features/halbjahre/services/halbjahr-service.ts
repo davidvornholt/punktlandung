@@ -231,6 +231,7 @@ export const createHalbjahr = (input: HalbjahrInput) =>
           yield* checkSharedKlassenstufe({ ...input, id: null });
           const inserted = yield* db
             .insert(halbjahrTable)
+            // biome-ignore lint/plugin: A Halbjahr exists once per school year, so a repeated save can't store a second one.
             .values({ id: crypto.randomUUID(), ...withNotensystem(input) })
             .onConflictDoNothing({
               target: [halbjahrTable.schoolYear, halbjahrTable.half],
