@@ -246,3 +246,5 @@ export const deleteNote = (id: string) =>
     const db = yield* PgDrizzle;
     yield* db.delete(noteTable).where(eq(noteTable.id, id));
   });
+
+// Trial.
