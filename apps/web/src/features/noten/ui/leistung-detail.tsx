@@ -7,7 +7,10 @@ import { EmptyState } from '#/shared/ui/empty-state.tsx';
 import { primaryButtonClass } from '#/shared/ui/form-classes.ts';
 import { buttonIconSize, iconStroke } from '#/shared/ui/icon.ts';
 import { LoadingHint, QueryError } from '#/shared/ui/query-state.tsx';
-import { retryWithFocus } from '#/shared/ui/refresh-retry.ts';
+import {
+  type FocusedRetry,
+  retryWithFocus,
+} from '#/shared/ui/refresh-retry.ts';
 import { LeistungHead } from './leistung-head.tsx';
 import type { LeistungOperations } from './leistung-operations.ts';
 import { LeistungPage } from './leistung-page.tsx';
@@ -47,10 +50,7 @@ const Missing = () => (
 );
 
 /** What stands under the head instead of the page, or above it when only a refresh failed. */
-const noticeOf = (
-  data: LeistungData,
-  retry: () => Promise<void>,
-): ReactNode => {
+const noticeOf = (data: LeistungData, retry: FocusedRetry): ReactNode => {
   if (data.state === 'pending') {
     return <LoadingHint text="Leistung wird geladen …" />;
   }

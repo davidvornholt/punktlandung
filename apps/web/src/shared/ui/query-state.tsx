@@ -1,5 +1,6 @@
 import { errorPanelClass, secondaryButtonClass } from './form-classes.ts';
 import type { QueryState } from './query-state-model.ts';
+import type { FocusedRetry } from './refresh-retry.ts';
 
 export const LoadingHint = ({ text }: { readonly text: string }) => (
   <p aria-live="polite" className="text-ink-soft" role="status">
@@ -12,7 +13,7 @@ export const QueryError = ({
   onRetry,
 }: {
   readonly text: string;
-  readonly onRetry: () => unknown;
+  readonly onRetry: FocusedRetry;
 }) => (
   <div className={errorPanelClass} role="alert">
     <p>{text}</p>
@@ -36,7 +37,7 @@ export const ListQueryHints = ({
 }: {
   readonly errorText: string;
   readonly isError: boolean;
-  readonly onRetry: () => unknown;
+  readonly onRetry: FocusedRetry;
   readonly pendingText: string;
   readonly refreshErrorText: string;
   readonly state: QueryState;
