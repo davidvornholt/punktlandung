@@ -1,5 +1,6 @@
 import { Schema } from 'effect';
 
+import { TypedText } from '#/shared/db/typed-text.ts';
 import { FachgewichtungSchema } from '#/shared/noten/fach-gewichtung.ts';
 
 /** Eingabegrenzen — auch die Formulare nutzen sie für ihre Attribute. */
@@ -9,11 +10,11 @@ export const fachLimits = {
 } as const;
 
 export const FachFields = Schema.Struct({
-  name: Schema.String.check(
+  name: TypedText.check(
     Schema.isMinLength(1),
     Schema.isMaxLength(fachLimits.nameMax),
   ),
-  shortName: Schema.String.check(
+  shortName: TypedText.check(
     Schema.isMinLength(1),
     Schema.isMaxLength(fachLimits.maxShortName),
   ),

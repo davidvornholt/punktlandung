@@ -52,6 +52,18 @@ const results = (input: ReturnType<typeof inputWithTestGewichtung>) => [
 
 const arbitraryGewichtungen = [0.25, 3.75, 10] as const;
 
+it('drops the invisible NUL character that Postgres refuses to store', () => {
+  const pasted = {
+    ...inputWithCollectedKind('test'),
+    name: 'Mathe\0matik',
+    shortName: '\0M',
+  };
+  expect(Schema.decodeUnknownSync(FachInput)(pasted)).toMatchObject({
+    name: 'Mathematik',
+    shortName: 'M',
+  });
+});
+
 describe('Fach-Eingabegrenzen', () => {
   for (const kind of ['klausur', 'gfs', 'muendlich', 'sonstige'] as const) {
     it(`lassen gesammelt für ${kind} weder beim Anlegen noch beim Ändern zur Persistenz durch`, () => {
