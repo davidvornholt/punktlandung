@@ -11,7 +11,7 @@ import { Jahresvorschau } from './jahresvorschau.tsx';
 import { figureLabel, zeugnisRuler } from './zeugnis-model.ts';
 import { ZeugnisTable } from './zeugnis-table.tsx';
 import { legendClass } from './zeugnis-table-classes.ts';
-import { legendTexts } from './zeugnis-text.ts';
+import { legendTexts, magnifierText } from './zeugnis-text.ts';
 
 /** The figure and the table of a Halbjahr in which at least one Fach has a Note. */
 const Halbjahresnoten = ({
@@ -61,6 +61,7 @@ const Halbjahresnoten = ({
             {legendTexts(zeugnis.system).map((text) => (
               <p key={text}>{text}</p>
             ))}
+            <p className="max-[20rem]:hidden">{magnifierText}</p>
           </div>
         </div>
       </div>

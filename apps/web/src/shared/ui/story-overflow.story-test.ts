@@ -31,6 +31,7 @@ it.afterEach(async ({ page }) => {
   await setTextSize(page, normalTextSize);
 });
 
+// One test for many stories, because one for each would take most of its time to start.
 for (const half of [0, 1]) {
   it(`text keeps inside a small phone's screen at double size (${half + 1} of 2)`, async ({
     page,
@@ -40,8 +41,20 @@ for (const half of [0, 1]) {
     await page.goto('');
     await page.waitForFunction(() => 'mount' in globalThis);
     await setTextSize(page, doubleTextSize);
+    // The fallback font is narrower, so text set in it would fit where the real one doesn't.
+    await page.evaluate(() =>
+      Promise.all([...document.fonts].map((font) => font.load())),
+    );
     const mine = stories.filter((_, index) => index % 2 === half);
     expect(mine).not.toEqual([]);
-    expect(await page.evaluate(findOverflow, mine)).toEqual([]);
+    const found = await mine.reduce<Promise<ReadonlyArray<string>>>(
+      async (before, story) => {
+        const earlier = await before;
+        const problems = await page.evaluate(findOverflow, story);
+        return [...earlier, ...problems.map((text) => `${story}: ${text}`)];
+      },
+      Promise.resolve([]),
+    );
+    expect([...new Set(found)]).toEqual([]);
   });
 }

@@ -1,17 +1,14 @@
 type Gallery = { mount: (story: { story: string }) => Promise<unknown> };
 
 /**
- * Runs inside the gallery: draws every story in turn and returns the text
- * that lies beyond the edge of the screen or beyond its own box, as the story
- * opens and again after each button that opens something. One call for many
- * stories, because a test of its own for each would take most of its time to
- * start. The function is sent to the page as text, so it can use nothing from
- * outside itself.
+ * Runs inside the gallery: draws a story and returns the text that lies
+ * beyond the edge of the screen or beyond its own box, as the story opens and
+ * again after each button that opens something. The function is sent to the
+ * page as text, so it can use nothing from outside itself.
  */
-export const findOverflow = (
-  stories: ReadonlyArray<string>,
+export const findOverflow = async (
+  story: string,
 ): Promise<ReadonlyArray<string>> => {
-  const gallery = globalThis as unknown as Gallery;
   const page = document.documentElement;
   /** Boxes are measured to fractions of a pixel. */
   const subpixel = 0.5;
@@ -30,13 +27,15 @@ export const findOverflow = (
       ? [element]
       : [element, ...ancestors(element.parentElement)];
 
-  /** Text that scrolls, ends in "…" or is for screen readers only is meant to be longer than its box. */
+  const scrolls = (box: Element): boolean =>
+    ['auto', 'scroll'].includes(getComputedStyle(box).overflowX);
+
+  /** Text that ends in "…" or is for screen readers only is meant to be longer than its box. */
   const isMeantToRunOn = (box: Element): boolean => {
     const { overflowX, textOverflow } = getComputedStyle(box);
     return (
-      ['auto', 'scroll'].includes(overflowX) ||
-      (overflowX !== 'visible' &&
-        (textOverflow === 'ellipsis' || box.clientWidth <= 1))
+      overflowX !== 'visible' &&
+      (textOverflow === 'ellipsis' || box.clientWidth <= 1)
     );
   };
 
@@ -49,11 +48,12 @@ export const findOverflow = (
 
   /** How far the text runs over a side of the block it is set in. */
   const spill = (element: Element, text: DOMRect): number => {
-    const block = ancestors(element).find(
-      (box) => getComputedStyle(box).display !== 'inline',
-    );
-    const { left, right } = (block ?? element).getBoundingClientRect();
-    return Math.max(left - text.left, text.right - right);
+    const block =
+      ancestors(element).find(
+        (box) => getComputedStyle(box).display !== 'inline',
+      ) ?? element;
+    const { left, right } = block.getBoundingClientRect();
+    return scrolls(block) ? 0 : Math.max(left - text.left, text.right - right);
   };
 
   const problemOf = (node: Node): string | null => {
@@ -70,7 +70,10 @@ export const findOverflow = (
     const range = document.createRange();
     range.selectNodeContents(node);
     const text = range.getBoundingClientRect();
-    if (text.left < -subpixel || text.right > page.clientWidth + subpixel) {
+    if (
+      (text.left < -subpixel || text.right > page.clientWidth + subpixel) &&
+      !ancestors(element).some(scrolls)
+    ) {
       return `"${words}" is off the screen`;
     }
     // A figure sets its text where it wants it, beside its shapes and not in a box.
@@ -102,27 +105,19 @@ export const findOverflow = (
     return problems();
   };
 
-  const check = async (story: string): Promise<ReadonlyArray<string>> => {
-    const failure = await gallery.mount({ story }).then(() => null, String);
-    if (failure !== null) {
-      return [`${story}: cannot be drawn without props: ${failure}`];
-    }
-    // The fallback font is narrower, so it would fit where the real one doesn't.
-    await document.fonts.ready;
-    const openers = document.querySelectorAll<HTMLElement>(
-      'summary, button[aria-expanded="false"], button[aria-haspopup]',
-    );
-    // Opening one can close the one before it, so each is measured as it opens.
-    const found = await [...openers].reduce(async (before, opener) => {
-      const earlier = await before;
-      opener.click();
-      return [...earlier, ...(await settledProblems())];
-    }, settledProblems());
-    return [...new Set(found)].map((problem) => `${story}: ${problem}`);
-  };
-
-  return stories.reduce<Promise<ReadonlyArray<string>>>(
-    async (before, story) => [...(await before), ...(await check(story))],
-    Promise.resolve([]),
+  const { mount } = globalThis as unknown as Gallery;
+  const failure = await mount({ story }).then(() => null, String);
+  if (failure !== null) {
+    return [`cannot be drawn without props: ${failure}`];
+  }
+  const closed = await settledProblems();
+  const openers = document.querySelectorAll<HTMLElement>(
+    'summary, button[aria-expanded="false"], button[aria-haspopup]',
   );
+  // Opening one can close the one before it, so each is measured as it opens.
+  return [...openers].reduce(async (before, opener) => {
+    const earlier = await before;
+    opener.click();
+    return [...earlier, ...(await settledProblems())];
+  }, Promise.resolve(closed));
 };

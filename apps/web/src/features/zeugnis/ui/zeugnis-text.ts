@@ -22,14 +22,18 @@ export const noteParts = (
     ? { figure: text.slice(0, -punkteUnit.length), unit: punkteUnit.trim() }
     : { figure: text, unit: null };
 
-/** What the figure and the magnifiers show, in the words of the Halbjahr's Notensystem. */
+/** How a Fach gets the Note the Zeugnis prints, in the words of the Halbjahr's Notensystem. */
 export const legendTexts = (system: Notensystem): ReadonlyArray<string> =>
   system === 'punkte'
     ? [
         'Im Zeugnis steht jedes Fach auf einem ganzen Notenpunkt und wiegt gleich viel.',
-        'Der rote Punkt zeigt den Fachschnitt, der Pfeil die Rundung. Die gestrichelten Linien sind die Grenzen: ab ,5 wird aufgerundet.',
+        'Ab ,5 wird aufgerundet.',
       ]
     : [
         'Im Halbjahr steht jedes Fach auf einer Viertelnote wie 2, 2-, 2-3 oder 3+ und wiegt gleich viel.',
-        'Der rote Punkt zeigt den Fachschnitt, der Pfeil die Rundung. Die gestrichelten Linien sind die Grenzen: genau auf einer Grenze zählt die schlechtere Note.',
+        'Genau auf der Grenze zwischen zwei Noten zählt die schlechtere.',
       ];
+
+/** What the magnifiers in the table show; it is hidden wherever they are. */
+export const magnifierText =
+  'Der rote Punkt zeigt den Fachschnitt, der Pfeil die Rundung. Die gestrichelten Linien sind die Grenzen.';
