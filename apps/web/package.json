@@ -42,7 +42,7 @@
     "better-auth": "^1.7.31",
     "drizzle-kit": "^0.31.11",
     "drizzle-orm": "^0.45.4",
-    "effect": "4.2.1",
+    "effect": "4.2.2",
     "lucide-react": "1.94.0",
     "pg": "^8.23.1",
     "react": "^19.3.1",
