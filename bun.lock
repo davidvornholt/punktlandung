@@ -16,7 +16,7 @@
       "dependencies": {
         "@effect/platform-bun": "4.2.2",
         "@effect/sql-pg": "4.2.2",
-        "@fontsource/b612": "^5.3.1",
+        "@fontsource/b612": "^6.0.0",
         "@punktlandung/ui": "workspace:*",
         "@t3-oss/env-core": "^0.13.11",
         "@tailwindcss/vite": "^4.3.5",
@@ -243,7 +243,7 @@
 
     "@floating-ui/utils": ["@floating-ui/utils@0.2.12", "", {}, "sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww=="],
 
-    "@fontsource/b612": ["@fontsource/b612@5.3.1", "", {}, "sha512-Vq7gDC4OlNDArQNBNa/6Uy57ft6eOVfUwTnzDGt4n2pbYQ5zV/LrQNG62C21SFGk/CaILbsTpUBg0J3eyKo7Mg=="],
+    "@fontsource/b612": ["@fontsource/b612@6.0.0", "", {}, "sha512-5MpkBeiPvAoOPDEYiV8AeP++tzeDTpI5w6qJCjQln9OxB43GnrOh3BnhtM6pI2Z0Xv3p01+qlM4tmNHeSCzi/Q=="],
 
     "@internationalized/number": ["@internationalized/number@3.6.8", "", { "dependencies": { "@swc/helpers": "^0.5.0" } }, "sha512-8UmMFia46DUt+k97zKd9fKWXcWHR+k8ae3eYzILETuT2KbIvLyOfac7zesw+sJdRAAZ7Q9pM1Mk22aXp2LD0Ig=="],
 
