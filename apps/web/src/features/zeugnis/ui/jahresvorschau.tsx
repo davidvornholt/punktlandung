@@ -1,7 +1,6 @@
 import { Flag } from '#/shared/ui/flag.tsx';
 import { SectionHeader } from '#/shared/ui/page-header.tsx';
 import type { JahresvorschauRow } from '../services/zeugnis-service.ts';
-import { FachName } from './zeugnis-table.tsx';
 import {
   cellClass,
   fachNameClass,
@@ -10,6 +9,7 @@ import {
   rowClass,
   tableRoomClass,
 } from './zeugnis-table-classes.ts';
+import { FachName } from './zeugnis-table.tsx';
 
 /**
  * The whole Note each Fach is heading for over both Halbjahre of a school
@@ -25,7 +25,7 @@ export const Jahresvorschau = ({
 }) => (
   <section className="@container mt-11">
     <SectionHeader title={`Jahresvorschau ${schoolYear}`} />
-    <div className="grid @[60rem]:grid-cols-[minmax(0,1fr)_16.875rem] grid-cols-1 items-start gap-x-18 gap-y-2">
+    <div className="grid grid-cols-1 items-start gap-x-18 gap-y-2 @[60rem]:grid-cols-[minmax(0,1fr)_16.875rem]">
       <div className={tableRoomClass}>
         <table className="w-full border-collapse">
           <caption className="sr-only">
@@ -45,12 +45,12 @@ export const Jahresvorschau = ({
             {rows.map((row) => (
               <tr className={rowClass} key={row.fachId}>
                 <th
-                  className={`${cellClass} ${fachNameClass} text-left font-bold desk:text-lg`}
+                  className={`${cellClass} ${fachNameClass} desk:text-lg text-left font-bold`}
                   scope="row"
                 >
                   <FachName row={row} />
                 </th>
-                <td className={`${cellClass} whitespace-nowrap text-right`}>
+                <td className={`${cellClass} text-right whitespace-nowrap`}>
                   {row.grenzfall ? (
                     <span className="mr-3 text-sm">
                       <Flag>Grenzfall</Flag>

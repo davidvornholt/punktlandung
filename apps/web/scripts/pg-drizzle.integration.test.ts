@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { sql as drizzleSql, eq } from 'drizzle-orm';
+import { eq, sql as drizzleSql } from 'drizzle-orm';
 import { integer, pgTable, text } from 'drizzle-orm/pg-core';
 import { Effect, Result } from 'effect';
 import { SqlClient } from 'effect/sql/SqlClient';

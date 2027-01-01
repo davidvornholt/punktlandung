@@ -115,7 +115,7 @@ export const TooltipLayer = () => {
   return (
     <div
       aria-hidden={true}
-      className="pointer-events-none fixed z-60 max-w-[300px] bg-ink px-2.5 py-1.5 text-paper text-sm leading-[1.35] after:absolute after:-bottom-[5px] after:left-[var(--arrow,50%)] after:-ml-[5px] after:border-[5px] after:border-transparent after:border-t-ink after:border-b-0 after:content-[''] data-below:after:-top-[5px] data-below:after:bottom-auto data-below:after:border-t-0 data-below:after:border-b-[5px] data-below:after:border-b-ink"
+      className="bg-ink text-paper after:border-t-ink data-below:after:border-b-ink pointer-events-none fixed z-60 max-w-[300px] px-2.5 py-1.5 text-sm leading-[1.35] after:absolute after:-bottom-[5px] after:left-[var(--arrow,50%)] after:-ml-[5px] after:border-[5px] after:border-b-0 after:border-transparent after:content-[''] data-below:after:-top-[5px] data-below:after:bottom-auto data-below:after:border-t-0 data-below:after:border-b-[5px]"
       hidden={true}
       ref={ref}
     />

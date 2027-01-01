@@ -21,7 +21,7 @@ export const ShellFrame = ({
 }) => (
   <div className="flex min-h-svh flex-col">
     <a
-      className="fixed -top-16 left-3 z-50 bg-ink px-3.5 py-2.5 text-paper focus:top-3"
+      className="bg-ink text-paper fixed -top-16 left-3 z-50 px-3.5 py-2.5 focus:top-3"
       href={`#${mainId}`}
     >
       Zum Inhalt springen
@@ -29,8 +29,8 @@ export const ShellFrame = ({
     <ShellTopBar signOut={signOut} />
     {signOut.failed ? (
       // Stays under the top bar as part of it, because the press that failed may have been far down the page.
-      <div className="sticky desk:top-16 top-13 z-10 border-ink border-b-[1.5px] bg-paper">
-        <div className="mx-auto max-w-[78rem] desk:px-6 px-4 py-2.5">
+      <div className="desk:top-16 border-ink bg-paper sticky top-13 z-10 border-b-[1.5px]">
+        <div className="desk:px-6 mx-auto max-w-[78rem] px-4 py-2.5">
           <p className={errorBoxClass} role="alert">
             Die Abmeldung ist fehlgeschlagen. Du bleibst angemeldet; prüfe die
             Verbindung und versuche es erneut.
@@ -39,7 +39,7 @@ export const ShellFrame = ({
       </div>
     ) : null}
     <main
-      className="mx-auto w-full max-w-[78rem] flex-1 desk:px-6 px-4 desk:pb-24 pb-[calc(7.5rem+env(safe-area-inset-bottom))] focus-visible:outline-none"
+      className="desk:px-6 desk:pb-24 mx-auto w-full max-w-[78rem] flex-1 px-4 pb-[calc(7.5rem+env(safe-area-inset-bottom))] focus-visible:outline-none"
       id={mainId}
       tabIndex={-1}
     >

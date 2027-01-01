@@ -1,16 +1,16 @@
-import type * as playwright from '@playwright/test';
+import type { Locator } from '@playwright/test';
 import { expect, test as it } from '@playwright/test';
 
 const story = (name: string) => `features/faecher/ui/faecher-page/${name}`;
 
-const openDraft = async (component: playwright.Locator) => {
+const openDraft = async (component: Locator) => {
   await component.getByRole('button', { name: 'Fach anlegen' }).click();
   const name = component.getByRole('textbox', { name: 'Name' });
   await name.fill('Physik');
   return name;
 };
 
-const failRefresh = async (component: playwright.Locator) => {
+const failRefresh = async (component: Locator) => {
   await component.getByTestId('refetch').dispatchEvent('click');
   await expect(component.getByRole('alert')).toContainText(
     'konnten nicht aktualisiert werden',

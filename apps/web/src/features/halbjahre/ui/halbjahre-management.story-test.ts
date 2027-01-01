@@ -1,13 +1,13 @@
-import type * as playwright from '@playwright/test';
+import type { Locator } from '@playwright/test';
 import { expect, test as it } from '@playwright/test';
 
 /** The date field's name is its label followed by the date it holds. */
 const startsOnName = /^Beginn/u;
 
-const rowNamed = (component: playwright.Locator, name: string) =>
+const rowNamed = (component: Locator, name: string) =>
   component.getByRole('listitem').filter({ hasText: name });
 
-const confirmDeletion = async (row: playwright.Locator) => {
+const confirmDeletion = async (row: Locator) => {
   await row.getByRole('button', { name: 'Löschen' }).click();
   await expect(row).toContainText('Das leere Halbjahr wird entfernt.');
   await row.getByRole('button', { name: 'Wirklich löschen' }).click();
@@ -16,7 +16,7 @@ const confirmDeletion = async (row: playwright.Locator) => {
   ).toBeDisabled();
 };
 
-const completeDeletion = (component: playwright.Locator) =>
+const completeDeletion = (component: Locator) =>
   component.getByTestId('complete-deletion').dispatchEvent('click');
 
 it('confirms twice, disables natively, removes and reorders, then announces success', async ({

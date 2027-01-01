@@ -9,8 +9,8 @@ import { SectionHeader } from '#/shared/ui/page-header.tsx';
 import { LoadingHint, QueryError } from '#/shared/ui/query-state.tsx';
 import { retryWithFocus } from '#/shared/ui/refresh-retry.ts';
 import { measure, tenths } from '#/shared/ui/ruler/geometry.ts';
-import { Ruler } from '#/shared/ui/ruler/ruler.tsx';
 import { useHostWidth } from '#/shared/ui/ruler/ruler-hooks.ts';
+import { Ruler } from '#/shared/ui/ruler/ruler.tsx';
 import { scaleFor } from '#/shared/ui/ruler/scale.ts';
 import type { Leistung } from '../services/noten-service.ts';
 import {
@@ -42,7 +42,7 @@ const ScaleHead = ({ system }: { readonly system: Notensystem }) => {
       ? null
       : measure({ hostWidth: width, model: noPoints, scale, variant: 'row' });
   return (
-    <span className="col-span-2 desk:col-span-1 block min-w-0" ref={hostRef}>
+    <span className="desk:col-span-1 col-span-2 block min-w-0" ref={hostRef}>
       {frame === null ? null : (
         <svg
           aria-hidden="true"
@@ -84,7 +84,7 @@ const FachRowLink = ({
   readonly today: string;
 }) => (
   <Link
-    className={`${rowColumns} min-h-[58px] border-line-soft border-t desk:py-0 pt-2 pb-1 transition-colors duration-150 ease-standard hover:bg-sheet`}
+    className={`${rowColumns} border-line-soft desk:py-0 ease-standard hover:bg-sheet min-h-[58px] border-t pt-2 pb-1 transition-colors duration-150`}
     search={{ fach: row.id }}
     to="/noten"
   >
@@ -92,7 +92,7 @@ const FachRowLink = ({
     {/* The link is named by what it prints and by `detail`, which says what the ruler shows. */}
     <span
       aria-hidden="true"
-      className="desk:order-none order-last col-span-2 desk:col-span-1 block min-w-0"
+      className="desk:order-none desk:col-span-1 order-last col-span-2 block min-w-0"
     >
       <Ruler
         label={row.name}
@@ -102,12 +102,12 @@ const FachRowLink = ({
         variant="row"
       />
     </span>
-    <span className="whitespace-nowrap pr-0.5 text-right">
+    <span className="pr-0.5 text-right whitespace-nowrap">
       {row.schnitt === null ? (
         <span aria-hidden="true">–</span>
       ) : (
         <>
-          <b className="font-bold desk:text-xl text-lg">
+          <b className="desk:text-xl text-lg font-bold">
             {row.schnitt.figure}
             {/* Takes the room of the decimals this figure lacks: the column lines up on the comma. */}
             <span aria-hidden="true" className="invisible">
@@ -201,7 +201,7 @@ export const OverviewFaecher = ({
         </div>
       ) : null}
       {rows !== null && rows.length === 0 ? (
-        <p className="max-w-[60ch] text-ink-soft">
+        <p className="text-ink-soft max-w-[60ch]">
           Im Schuljahr {halbjahr.schoolYear} gibt es noch kein Fach. Lege deine
           Fächer unter{' '}
           <Link className={`${linkClass} text-ink`} to="/faecher">
@@ -215,7 +215,7 @@ export const OverviewFaecher = ({
           {/* Every row names its Fach and its Schnitt itself, so the column heads are for the eye only. */}
           <div
             aria-hidden="true"
-            className={`${rowColumns} desk:pb-1.5 pb-1 text-ink-soft text-xs`}
+            className={`${rowColumns} desk:pb-1.5 text-ink-soft pb-1 text-xs`}
           >
             <span className="desk:block hidden pl-0.5">Fach</span>
             <ScaleHead system={halbjahr.system} />

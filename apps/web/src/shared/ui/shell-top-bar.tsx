@@ -4,16 +4,16 @@ import { type AnimationEvent, useState } from 'react';
 
 import { BrandMark } from './brand-mark.tsx';
 import { primaryButtonClass } from './form-classes.ts';
-import { buttonIconSize, iconSize, iconStroke } from './icon.ts';
 import { IconButton } from './icon-button.tsx';
+import { buttonIconSize, iconSize, iconStroke } from './icon.ts';
 import { prefersReducedMotion } from './motion.ts';
 import { flag } from './ruler/disc-look.ts';
 import {
   isPageOpen,
   isPagePending,
   mainPages,
-  type ShellSignOut,
   setupPages,
+  type ShellSignOut,
   useIsLoading,
   usePendingPathname,
   useShownPathname,
@@ -78,7 +78,7 @@ const Brand = ({ loading }: { readonly loading: boolean }) => {
   return (
     <Link
       aria-label="Punktlandung, zur Übersicht"
-      className="flex shrink-0 items-center gap-2.5 whitespace-nowrap font-bold desk:text-[1.125rem] text-lg tracking-[-0.01em]"
+      className="desk:text-[1.125rem] flex shrink-0 items-center gap-2.5 text-lg font-bold tracking-[-0.01em] whitespace-nowrap"
       onAnimationEnd={(event: AnimationEvent) => {
         if (event.animationName === hopEnd) {
           setHop(({ count }) => ({ count, playing: false }));
@@ -111,15 +111,15 @@ export const ShellTopBar = ({
   const loading = useIsLoading();
   return (
     <header
-      className="sticky top-0 z-20 border-ink border-b-[1.5px] bg-paper"
+      className="border-ink bg-paper sticky top-0 z-20 border-b-[1.5px]"
       data-part="top-bar"
     >
-      <div className="mx-auto flex desk:h-16 h-13 max-w-[78rem] items-stretch desk:gap-4 gap-3 desk:px-6 px-4 min-[64rem]:gap-9">
+      <div className="desk:h-16 desk:gap-4 desk:px-6 mx-auto flex h-13 max-w-[78rem] items-stretch gap-3 px-4 min-[64rem]:gap-9">
         <Brand loading={loading} />
         <nav
           aria-label="Hauptnavigation"
           // Should the links ever need more room than there is, as with letter spacing a reader has widened, they scroll here instead of pushing the page sideways.
-          className="desk:flex hidden min-w-0 flex-1 items-stretch gap-1 overflow-x-auto [scrollbar-width:none]"
+          className="desk:flex hidden min-w-0 flex-1 [scrollbar-width:none] items-stretch gap-1 overflow-x-auto"
         >
           {mainPages.map((page) => (
             <NavLink key={page.to} page={page} />
@@ -127,7 +127,7 @@ export const ShellTopBar = ({
           {/* A pen stroke between the pages of every day and the ones that set the app up. */}
           <span
             aria-hidden={true}
-            className="mx-1.5 h-4 w-px shrink-0 self-center bg-line min-[64rem]:mx-2.5"
+            className="bg-line mx-1.5 h-4 w-px shrink-0 self-center min-[64rem]:mx-2.5"
           />
           {setupPages.map((page) => (
             <NavLink key={page.to} page={page} />
@@ -148,7 +148,7 @@ export const ShellTopBar = ({
           </Link>
           <Link
             aria-label="Note eintragen"
-            className="inline-grid size-10 place-items-center bg-ink text-paper transition-[background-color,translate] duration-150 ease-standard hover:bg-ink/85 active:translate-y-px min-[64rem]:hidden"
+            className="bg-ink text-paper ease-standard hover:bg-ink/85 inline-grid size-10 place-items-center transition-[background-color,translate] duration-150 active:translate-y-px min-[64rem]:hidden"
             data-tip="Note eintragen"
             search={{ neu: true }}
             to="/noten"

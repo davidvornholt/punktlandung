@@ -1,7 +1,5 @@
-import type * as playwright from '@playwright/test';
+import type { Locator } from '@playwright/test';
 import { expect, test as it } from '@playwright/test';
-
-type Locator = playwright.Locator;
 
 /** What the fixtures of the stories hold. */
 const fixture = {

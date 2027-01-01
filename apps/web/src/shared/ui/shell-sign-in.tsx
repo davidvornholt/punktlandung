@@ -18,10 +18,10 @@ export const SignInView = ({
 }) => (
   <StandalonePage>
     <BrandMark className="mb-3" height={130} motion="lands" />
-    <h1 className="font-bold desk:text-4xl text-3xl tracking-[-0.02em]">
+    <h1 className="desk:text-4xl text-3xl font-bold tracking-[-0.02em]">
       Punktlandung
     </h1>
-    <p className="mb-3 max-w-[38ch] text-ink-soft">
+    <p className="text-ink-soft mb-3 max-w-[38ch]">
       Jede Note landet auf der Skala. Der Schnitt ist der Punkt, an dem sie im
       Gleichgewicht ist.
     </p>
@@ -39,7 +39,7 @@ export const SignInView = ({
         und versuche es erneut.
       </p>
     ) : null}
-    <p className="mt-1 text-ink-soft text-sm">
+    <p className="text-ink-soft mt-1 text-sm">
       Zugelassen ist ein einziges Konto.
     </p>
   </StandalonePage>

@@ -1,8 +1,8 @@
 import { type RefObject, useRef } from 'react';
 import {
   type Balance,
-  type BalancePaint,
   balanceConfigs,
+  type BalancePaint,
   useBalance,
 } from './balance.ts';
 import { type Geometry, tenths } from './geometry.ts';

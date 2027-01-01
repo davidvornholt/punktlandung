@@ -27,7 +27,7 @@ const readValues = (
   gewichtung: Fachgewichtung,
 ): FachFields => {
   const data = new FormData(form);
-  const text = (name: string) => `${data.get(name) ?? ''}`.trim();
+  const text = (name: string) => String(data.get(name) ?? '').trim();
   return {
     name: text('name'),
     shortName: text('shortName'),
@@ -75,7 +75,7 @@ export const FachForm = ({
       }}
       ref={formRef}
     >
-      <h3 className="font-bold text-xl">{title}</h3>
+      <h3 className="text-xl font-bold">{title}</h3>
       {scope === undefined ? null : (
         <p className={`mt-1 ${hintClass}`}>{scope}</p>
       )}
@@ -101,7 +101,7 @@ export const FachForm = ({
           />
         </label>
       </div>
-      <div className="mt-7 border-line border-t pt-6">
+      <div className="border-line mt-7 border-t pt-6">
         <GewichtungField onAction={dispatch} state={state} system={system} />
       </div>
       {error === null ? null : (

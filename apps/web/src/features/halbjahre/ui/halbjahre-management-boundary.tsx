@@ -13,22 +13,22 @@ import {
 } from '#/shared/ui/form-classes.ts';
 import { useFormFocus } from '#/shared/ui/form-focus.ts';
 import { iconSize, iconStroke } from '#/shared/ui/icon.ts';
-import { ListQueryHints } from '#/shared/ui/query-state.tsx';
 import { determineQueryState } from '#/shared/ui/query-state-model.ts';
+import { ListQueryHints } from '#/shared/ui/query-state.tsx';
 import { retryWithFocus } from '#/shared/ui/refresh-retry.ts';
 import type { HalbjahrWithNotenCount } from '../services/halbjahr-service.ts';
 import {
   useHalbjahrDeletionCompletion,
   useHalbjahrDeletionFocusCapture,
 } from './halbjahr-deletion-completion.ts';
-import { HalbjahrForm } from './halbjahr-form.tsx';
 import type { HalbjahrFormValues } from './halbjahr-form-model.ts';
+import { HalbjahrForm } from './halbjahr-form.tsx';
 import { HalbjahrList } from './halbjahr-list.tsx';
 import { halbjahrLooks } from './halbjahr-look.ts';
 import { useHalbjahrMutations } from './halbjahr-mutations.ts';
 import type { HalbjahrOperations } from './halbjahr-operations.ts';
-import { HalbjahrTimeline } from './halbjahr-timeline.tsx';
 import type { TimelineCandidate } from './halbjahr-timeline-model.ts';
+import { HalbjahrTimeline } from './halbjahr-timeline.tsx';
 
 type EditTarget = HalbjahrWithNotenCount | 'create' | null;
 
@@ -98,11 +98,11 @@ const Head = ({
         : 'mb-3.5 flex min-h-9 flex-wrap items-center justify-between gap-x-4 gap-y-2'
     }
   >
-    <h2 className="font-bold text-xl">
+    <h2 className="text-xl font-bold">
       {inviting ? 'Noch kein Halbjahr' : 'Halbjahre'}
     </h2>
     {inviting ? (
-      <p className="mt-2 max-w-[60ch] text-ink-soft">
+      <p className="text-ink-soft mt-2 max-w-[60ch]">
         Jede Note gehört in ein Halbjahr. Es legt fest, von wann bis wann sie
         zählt und ob in Noten von 1 bis 6 oder in Notenpunkten von 0 bis 15. Du
         wählst Klassenstufe, Schuljahr und Halbjahr, den Rest ergänzt

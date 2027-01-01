@@ -5,8 +5,8 @@ import {
   fadedTo,
   nextWay,
   restingWay,
-  type SeenDot,
   seenAt,
+  type SeenDot,
   wayEnds,
 } from './hero-dots-model.ts';
 

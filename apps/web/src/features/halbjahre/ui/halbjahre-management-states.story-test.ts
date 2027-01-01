@@ -1,18 +1,18 @@
-import type * as playwright from '@playwright/test';
+import type { Locator } from '@playwright/test';
 import { expect, test as it } from '@playwright/test';
 
 const stories = 'features/halbjahre/ui/halbjahre-management';
 
-const rowOf = (component: playwright.Locator, label: string) =>
+const rowOf = (component: Locator, label: string) =>
   component.getByRole('listitem').filter({
     has: component.page().getByRole('heading', { exact: true, name: label }),
   });
 
 /** The stretch of a Halbjahr on the time line; its tip begins with the label. */
-const stretchOf = (component: playwright.Locator, label: string) =>
+const stretchOf = (component: Locator, label: string) =>
   component.locator(`rect[data-tip^="${label} "]`);
 
-const timeline = (component: playwright.Locator) =>
+const timeline = (component: Locator) =>
   component.getByRole('img', { name: 'Zeitleiste der Halbjahre' });
 
 /** The date field's name is its label followed by the date it holds. */

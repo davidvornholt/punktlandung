@@ -5,10 +5,10 @@ import { useHostWidth } from '#/shared/ui/ruler/ruler-hooks.ts';
 import type { Stretch } from './halbjahr-look.ts';
 import {
   type Timeline,
+  timeline,
   type TimelineBracket,
   type TimelineCandidate,
   type TimelineSegment,
-  timeline,
 } from './halbjahr-timeline-model.ts';
 
 /** Where the parts of the figure stand, from its top edge down. */
@@ -83,7 +83,7 @@ const Bracket = ({ bracket }: { readonly bracket: TimelineBracket }) => {
   return (
     <g>
       <path
-        className="fill-none stroke-[0.9] stroke-ink opacity-75"
+        className="stroke-ink fill-none stroke-[0.9] opacity-75"
         d={`${ends}${line}`}
       />
       {caption === null ? null : (
@@ -107,7 +107,7 @@ const Today = ({
 }) => (
   <g>
     <text
-      className="font-bold text-2xs max-[20rem]:text-[11.5px]"
+      className="text-2xs font-bold max-[20rem]:text-[11.5px]"
       textAnchor="middle"
       x={today.labelX}
       y={frame.todayBaseline}
@@ -115,7 +115,7 @@ const Today = ({
       heute
     </text>
     <path
-      className="fill-none stroke-ink [stroke-dasharray:2_3]"
+      className="stroke-ink fill-none [stroke-dasharray:2_3]"
       d={`M${today.x} ${frame.plumbTop}V${frame.plumbBottom}`}
     />
   </g>
@@ -147,11 +147,11 @@ const Figure = ({
       />
     ))}
     <path
-      className="fill-none stroke-[1.5] stroke-ink"
+      className="stroke-ink fill-none stroke-[1.5]"
       d={`M${frame.inset} ${frame.axis}H${layout.width - frame.inset}`}
     />
     <path
-      className="fill-none stroke-1 stroke-ink"
+      className="stroke-ink fill-none stroke-1"
       d={layout.ticks
         .map((tick) => `M${tick.x} ${frame.axis}v${tickLength[tick.kind]}`)
         .join('')}
@@ -159,7 +159,7 @@ const Figure = ({
     {layout.today === null ? null : <Today today={layout.today} />}
     {layout.names.map((name) => (
       <text
-        className="font-bold text-xs max-[20rem]:text-[12.5px]"
+        className="text-xs font-bold max-[20rem]:text-[12.5px]"
         key={name.id}
         textAnchor="middle"
         x={name.x}
@@ -227,7 +227,7 @@ export const HalbjahrTimeline = ({
         )}
       </div>
       {layout === null ? null : (
-        <figcaption className="mt-2 text-ink-soft text-sm">
+        <figcaption className="text-ink-soft mt-2 text-sm">
           {legend(layout)}
         </figcaption>
       )}

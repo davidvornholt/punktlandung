@@ -1,4 +1,4 @@
-import type * as playwright from '@playwright/test';
+import type { Locator } from '@playwright/test';
 import { expect, test as it } from '@playwright/test';
 
 import {
@@ -10,10 +10,10 @@ import {
 const story = (name: string) =>
   `features/faecher/ui/faecher-page-states/${name}`;
 
-const pencil = (component: playwright.Locator, fach: string) =>
+const pencil = (component: Locator, fach: string) =>
   component.getByRole('button', { name: `Bearbeiten: ${fach}` });
 
-const nameField = (component: playwright.Locator) =>
+const nameField = (component: Locator) =>
   component.getByRole('textbox', { name: 'Name', exact: true });
 
 it('closes an open form and keeps the focus on the choice when the Schuljahr changes', async ({
@@ -178,10 +178,7 @@ it('keeps the form and its entries when saving fails, and the Fach when archivin
   await expect(archive).toBeFocused();
 });
 
-const archiveByKeyboard = async (
-  component: playwright.Locator,
-  fach: string,
-) => {
+const archiveByKeyboard = async (component: Locator, fach: string) => {
   const archive = component.getByRole('button', {
     name: `Archivieren: ${fach}`,
   });

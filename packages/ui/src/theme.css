@@ -213,26 +213,11 @@
     :root {
       transition-duration: 0.6s;
       transition-property:
-        --pl-paper,
-        --pl-sheet,
-        --pl-ink,
-        --pl-ink-soft,
-        --pl-line,
-        --pl-line-soft,
-        --pl-ruler,
-        --pl-ruler-band,
-        --pl-ruler-ink,
-        --pl-ruler-note,
-        --pl-note,
-        --pl-focus,
-        --pl-stratum-0,
-        --pl-stratum-1,
-        --pl-stratum-2,
-        --pl-stratum-3,
-        --pl-stratum-edge,
-        --pl-critical,
-        --pl-critical-soft,
-        --pl-edge;
+        --pl-paper, --pl-sheet, --pl-ink, --pl-ink-soft, --pl-line,
+        --pl-line-soft, --pl-ruler, --pl-ruler-band, --pl-ruler-ink,
+        --pl-ruler-note, --pl-note, --pl-focus, --pl-stratum-0, --pl-stratum-1,
+        --pl-stratum-2, --pl-stratum-3, --pl-stratum-edge, --pl-critical,
+        --pl-critical-soft, --pl-edge;
       transition-timing-function: ease;
     }
   }

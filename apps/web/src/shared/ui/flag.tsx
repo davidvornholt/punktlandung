@@ -8,7 +8,7 @@ import { buttonIconSize, iconStroke } from './icon.ts';
  * marker. The icon keeps the mark readable without its colour.
  */
 export const Flag = ({ children }: { readonly children: ReactNode }) => (
-  <span className="inline-flex items-center gap-1.5 bg-ruler py-px pr-[7px] pl-[5px] font-bold text-ruler-ink min-[20rem]:whitespace-nowrap">
+  <span className="bg-ruler text-ruler-ink inline-flex items-center gap-1.5 py-px pr-[7px] pl-[5px] font-bold min-[20rem]:whitespace-nowrap">
     <CircleAlert
       aria-hidden={true}
       size={buttonIconSize}

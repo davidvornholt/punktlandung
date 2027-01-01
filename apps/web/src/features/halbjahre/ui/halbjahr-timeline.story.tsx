@@ -3,8 +3,8 @@ import { useState } from 'react';
 import type { Klassenstufe } from '#/shared/school/klassenstufe.ts';
 import { halbjahrDateRange } from '#/shared/school/school-year.ts';
 import type { Stretch } from './halbjahr-look.ts';
-import { HalbjahrTimeline } from './halbjahr-timeline.tsx';
 import type { TimelineCandidate } from './halbjahr-timeline-model.ts';
+import { HalbjahrTimeline } from './halbjahr-timeline.tsx';
 
 const today = '2026-11-26';
 

@@ -53,14 +53,14 @@ const FachStrip = ({
 }) => (
   <nav
     aria-label="Fächer dieser Seite"
-    className="sticky top-13 z-10 -mx-4 desk:hidden border-line-soft border-b bg-paper"
+    className="desk:hidden border-line-soft bg-paper sticky top-13 z-10 -mx-4 border-b"
   >
     <ul className="flex gap-1.5 overflow-x-auto px-4 py-2">
       {groups.map((group) => (
         <li className="flex-none" key={group.id}>
           <button
             // What answers a finger is higher than the button looks, so the strip stays low.
-            className="relative min-h-9 min-w-10 border-[1.5px] border-line px-2 font-bold text-sm transition-colors duration-100 ease-standard after:absolute after:-inset-x-[3px] after:-inset-y-1.5 hover:border-ink active:bg-sheet"
+            className="border-line ease-standard hover:border-ink active:bg-sheet relative min-h-9 min-w-10 border-[1.5px] px-2 text-sm font-bold transition-colors duration-100 after:absolute after:-inset-x-[3px] after:-inset-y-1.5"
             onClick={() => onJump(group.id)}
             type="button"
           >

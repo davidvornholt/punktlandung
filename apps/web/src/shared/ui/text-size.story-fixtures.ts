@@ -1,11 +1,11 @@
-import type * as playwright from '@playwright/test';
+import type { CDPSession, Page } from '@playwright/test';
 import { expect } from '@playwright/test';
 
 export const normalTextSize = 16;
 export const doubleTextSize = 32;
 
 /** The session each page's text size is set through: detaching it would set the text size back. */
-const sessions = new WeakMap<playwright.Page, playwright.CDPSession>();
+const sessions = new WeakMap<Page, CDPSession>();
 
 /**
  * Sets the browser's default font size, as a reader does who enlarges the
@@ -14,7 +14,7 @@ const sessions = new WeakMap<playwright.Page, playwright.CDPSession>();
  * story suite reuses one page, so a test that sets it resets it afterwards.
  */
 export const setTextSize = async (
-  page: playwright.Page,
+  page: Page,
   pixels: number,
 ): Promise<void> => {
   const session =

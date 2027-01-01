@@ -74,7 +74,7 @@ export const Zeugnisblatt = ({
         </p>
       ) : null}
       <div
-        className={`transition-opacity duration-150 ease-standard ${loadingNext ? 'opacity-45' : ''}`}
+        className={`ease-standard transition-opacity duration-150 ${loadingNext ? 'opacity-45' : ''}`}
       >
         <ZeugnisSheet key={zeugnis.termId} today={today} zeugnis={zeugnis} />
       </div>

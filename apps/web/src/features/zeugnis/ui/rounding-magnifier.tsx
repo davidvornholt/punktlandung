@@ -23,23 +23,23 @@ const Glass = ({
       width={glass.width}
     >
       <rect className="fill-ruler" {...glass.bar} />
-      <path className="fill-none stroke-1 stroke-ruler-ink" d={glass.ticks} />
-      <rect className="fill-none stroke-1 stroke-edge" {...glass.bar} />
+      <path className="stroke-ruler-ink fill-none stroke-1" d={glass.ticks} />
+      <rect className="stroke-edge fill-none stroke-1" {...glass.bar} />
       <path
-        className="fill-none stroke-1 stroke-ink opacity-60 [stroke-dasharray:2_2.5]"
+        className="stroke-ink fill-none stroke-1 opacity-60 [stroke-dasharray:2_2.5]"
         d={glass.bounds}
       />
       {glass.arrow === null ? null : (
         <>
           <path
-            className="fill-none stroke-[1.25] stroke-ink"
+            className="stroke-ink fill-none stroke-[1.25]"
             d={glass.arrow.line}
           />
           <path className="fill-ink" d={glass.arrow.head} />
         </>
       )}
       <circle
-        className="fill-note stroke-1 stroke-edge"
+        className="fill-note stroke-edge stroke-1"
         cx={glass.dot.x}
         cy={glass.dot.y}
         r={glass.dot.r}

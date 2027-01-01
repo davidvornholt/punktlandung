@@ -153,7 +153,7 @@ const Scenario = ({
   readonly entries: ReadonlyArray<TrendEntry>;
   readonly halbjahre: ReadonlyArray<MadeHalbjahr>;
 }) => (
-  <main className="mx-auto w-full max-w-[78rem] desk:px-6 px-4 pb-10">
+  <main className="desk:px-6 mx-auto w-full max-w-[78rem] px-4 pb-10">
     <OverviewHero
       currentHalbjahrId="J2.1"
       entries={entries}

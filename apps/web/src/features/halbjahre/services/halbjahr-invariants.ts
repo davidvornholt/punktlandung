@@ -10,10 +10,7 @@ type HalbjahrSnapshot = {
 };
 
 export type HalbjahrViolation =
-  | 'notensystem'
-  | 'schoolYear'
-  | 'dateRange'
-  | null;
+  'notensystem' | 'schoolYear' | 'dateRange' | null;
 
 export const findHalbjahrViolation = (
   previous: HalbjahrSnapshot,

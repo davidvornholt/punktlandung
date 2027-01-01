@@ -54,19 +54,18 @@ const queryFailed = (cause: unknown): SqlError =>
 const queryProto = Effectable.Prototype<Effect.Effect<unknown, SqlError>>({
   label: 'PgDrizzleQuery',
   evaluate(fiber) {
-    // biome-ignore lint/nursery/noThisOutsideOfClass: Effect ruft `evaluate` mit der gepatchten Drizzle-Abfrage als `this` auf.
     const query = this as unknown as QueryPromise<unknown>;
     return Effect.callback<unknown, SqlError>((resume, signal) => {
       let out: Promise<unknown>;
       try {
         out = executeWith(fiber.context, signal, () => query.execute());
-      } catch (cause) {
-        resume(Effect.fail(queryFailed(cause)));
+      } catch (error) {
+        resume(Effect.fail(queryFailed(error)));
         return;
       }
       out.then(
         (value) => resume(Effect.succeed(value)),
-        (cause: unknown) => resume(Effect.fail(queryFailed(cause))),
+        (error: unknown) => resume(Effect.fail(queryFailed(error))),
       );
       // Eine Unterbrechung bricht die Anweisung ab und wartet auf ihr Ende,
       // bevor die Transaktion oder der Pool die Verbindung schließt.
@@ -86,6 +85,7 @@ const patch = (prototype: object): void => {
 };
 
 declare module 'drizzle-orm' {
+  // eslint-disable-next-line @typescript-eslint/no-empty-object-type, @typescript-eslint/consistent-type-definitions -- Only an interface can extend the class of another module.
   interface QueryPromise<T> extends Effect.Effect<T, SqlError> {}
 }
 
@@ -96,7 +96,7 @@ patch(PgSelectBase.prototype);
 
 const makeRemoteCallback = Effect.gen(function* () {
   const client = yield* SqlClient;
-  const constructionContext = yield* Effect.context<never>();
+  const constructionContext = yield* Effect.context();
   const callback: RemoteCallback = (sql, params, method) => {
     const statement = client.unsafe(sql, params);
     // Ohne ausgewählte Felder fragt Drizzle `execute` an und gibt das

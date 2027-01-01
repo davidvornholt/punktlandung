@@ -8,8 +8,8 @@ import {
   isPageOpen,
   isPagePending,
   mainPages,
-  type ShellSignOut,
   setupPages,
+  type ShellSignOut,
   usePendingPathname,
   useShownPathname,
 } from './shell-nav.ts';
@@ -125,7 +125,7 @@ const MoreTab = ({ signOut }: { readonly signOut: ShellSignOut }) => {
       {open ? (
         <div
           // Above the strip of paper the bar lays over the page, which would wash out its lower edge. With enlarged text it may not grow wider than the screen, and its entries wrap instead.
-          className="absolute right-2 bottom-[calc(100%+1.125rem)] z-10 grid w-max min-w-[min(13.125rem,calc(100vw-1rem))] max-w-[calc(100vw-1rem)] animate-eases-in grid-cols-1 border-[1.5px] border-ink bg-sheet p-1.5 text-base"
+          className="animate-eases-in border-ink bg-sheet absolute right-2 bottom-[calc(100%+1.125rem)] z-10 grid w-max max-w-[calc(100vw-1rem)] min-w-[min(13.125rem,calc(100vw-1rem))] grid-cols-1 border-[1.5px] p-1.5 text-base"
           id={popoverId}
           ref={popoverRef}
         >
@@ -178,14 +178,14 @@ export const ShellTabBar = ({
   return (
     <nav
       aria-label="Hauptnavigation"
-      className="fixed inset-x-0 bottom-0 z-30 grid desk:hidden grid-cols-5 items-stretch border-ink border-t-[1.5px] bg-paper pb-[env(safe-area-inset-bottom)]"
+      className="desk:hidden border-ink bg-paper fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 items-stretch border-t-[1.5px] pb-[env(safe-area-inset-bottom)]"
       data-part="tab-bar"
     >
       <Tab page={first} />
       <Tab page={second} />
       <Link
         aria-label="Note eintragen"
-        className="grid h-11 w-13 place-items-center place-self-center bg-ink text-paper transition-[background-color,translate] duration-150 ease-standard hover:bg-ink/85 active:translate-y-px"
+        className="bg-ink text-paper ease-standard hover:bg-ink/85 grid h-11 w-13 place-items-center place-self-center transition-[background-color,translate] duration-150 active:translate-y-px"
         search={{ neu: true }}
         to="/noten"
       >

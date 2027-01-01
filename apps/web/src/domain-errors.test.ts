@@ -21,9 +21,9 @@ import {
 import { isProtectedHalbjahrDeletionError } from '#/features/halbjahre/ui/halbjahr-deletion-model.ts';
 import {
   FachNotInSchoolYear,
+  HalbjahrNotFound as NotenHalbjahrNotFound,
   InvalidNotenwert,
   NoteNotFound,
-  HalbjahrNotFound as NotenHalbjahrNotFound,
   NotenwertRequired,
   NoteOutsideHalbjahr,
   NoteSubmissionIdMissing,

@@ -1,4 +1,4 @@
-import type * as playwright from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { expect, test as it } from '@playwright/test';
 
 const story = 'features/noten/ui/overview-hero/Verlauf';
@@ -201,7 +201,7 @@ const wcag = {
 } as const;
 
 /** WCAG's contrast between two colours, as the browser draws them. */
-const contrast = (page: playwright.Page, colours: readonly [string, string]) =>
+const contrast = (page: Page, colours: readonly [string, string]) =>
   page.evaluate(
     ({ pair, numbers }) => {
       const context = document.createElement('canvas').getContext('2d', {

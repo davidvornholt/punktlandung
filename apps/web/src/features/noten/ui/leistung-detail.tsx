@@ -30,8 +30,7 @@ export type LeistungDetailProps = Pick<
   readonly notenOperations: NotenOperations;
   /** Set when the Fächer could not be loaded: asks for them again. */
   readonly refetchFaecher:
-    | (() => Promise<{ readonly isSuccess: boolean }>)
-    | null;
+    (() => Promise<{ readonly isSuccess: boolean }>) | null;
   /** ISO date. */
   readonly today: string;
 };

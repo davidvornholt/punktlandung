@@ -55,10 +55,10 @@ const FachHead = ({
   readonly meta: ReadonlyArray<string>;
   readonly onAdd: () => void;
 }) => (
-  <div className="desk:flex grid-cols-[minmax(0,1fr)_auto] items-baseline desk:gap-x-4 gap-x-3 gap-y-0.5 min-[20rem]:grid">
+  <div className="desk:flex desk:gap-x-4 grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-0.5 min-[20rem]:grid">
     <h2
       // A Fach name is often one long word, and on a phone it shares its line with the button.
-      className="wrap-break-word min-w-0 hyphens-auto font-bold desk:text-2xl text-[1.375rem] tracking-[-0.01em]"
+      className="desk:text-2xl min-w-0 text-[1.375rem] font-bold tracking-[-0.01em] wrap-break-word hyphens-auto"
       data-fach-heading=""
       id={headingId}
       tabIndex={-1}
@@ -66,12 +66,12 @@ const FachHead = ({
       {group.name}
     </h2>
     {/* On a phone the line runs under the button too, and breaks only between its parts. */}
-    <p className="col-span-full row-start-2 desk:text-[0.875rem] text-ink-soft text-sm">
+    <p className="desk:text-[0.875rem] text-ink-soft col-span-full row-start-2 text-sm">
       <DotLine parts={meta} />
     </p>
     {group.archived ? null : (
       <button
-        className={`${buttonClass('secondary', 'compact')} mt-2 desk:ml-auto self-center min-[20rem]:mt-0 ${entering ? 'invisible' : ''}`}
+        className={`${buttonClass('secondary', 'compact')} desk:ml-auto mt-2 self-center min-[20rem]:mt-0 ${entering ? 'invisible' : ''}`}
         data-add-note={group.id}
         onClick={onAdd}
         type="button"
@@ -89,7 +89,7 @@ const FachHead = ({
 
 /** "So zählt Deutsch: Schriftlich 60 % : mündlich 40 %, …" */
 const Regel = ({ group }: { readonly group: FachGroup }) => (
-  <p className="mt-4 pl-1 text-ink-soft text-sm leading-normal">
+  <p className="text-ink-soft mt-4 pl-1 text-sm leading-normal">
     <b className="text-ink">So zählt {group.name}:</b>{' '}
     {gewichtungsSaetze(group.gewichtung).join(', ')}.
   </p>
@@ -136,6 +136,7 @@ export const NotenFachSection = ({
     ]),
   );
   const linkDisc = useMemo<DiscWrap>(
+    // eslint-disable-next-line react/no-unstable-nested-components -- The ruler calls this function; it is not a component.
     () => (point, body) => (
       <LinkTo
         id={point.id}
@@ -150,7 +151,7 @@ export const NotenFachSection = ({
     <section
       aria-labelledby={headingId}
       // On a phone a Fach that is jumped to stops right under the strip of Fächer, which draws the line itself: there and above the first Fach.
-      className="desk:scroll-mt-0 scroll-mt-6 border-line border-t desk:pt-6 pt-5 desk:pb-[2.125rem] pb-[1.625rem] max-desk:[nav+&]:border-t-0"
+      className="desk:scroll-mt-0 border-line desk:pt-6 desk:pb-[2.125rem] max-desk:[nav+&]:border-t-0 scroll-mt-6 border-t pt-5 pb-[1.625rem]"
       data-fach={group.id}
     >
       <FachHead
@@ -190,7 +191,7 @@ export const NotenFachSection = ({
               {/* The list stays in the page while the form covers it, so the button that opened the form is still there to return to. */}
               <div hidden={form !== null}>
                 {group.leistungen.length === 0 ? (
-                  <p className="pl-1 text-ink-soft">
+                  <p className="text-ink-soft pl-1">
                     Noch keine Note in {group.name}.
                   </p>
                 ) : (

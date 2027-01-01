@@ -1,4 +1,3 @@
-// biome-ignore-all lint/style/useNamingConvention: Die Einstellungen des Servers sind Umgebungsvariablen.
 import { serveOnFreshDatabase } from '@davidvornholt/browser-testing/fresh-database';
 import { Effect } from 'effect';
 import pg from 'pg';

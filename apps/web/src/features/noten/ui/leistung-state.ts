@@ -19,8 +19,8 @@ import { focusChooser, revealFach } from './noten-list-focus.ts';
 import {
   type FachGroup,
   fachGroups,
-  type SelectableFach,
   savedText,
+  type SelectableFach,
   updateErrorText,
 } from './noten-list-model.ts';
 import type { NotenOperations } from './noten-operations.ts';
@@ -241,7 +241,7 @@ const useWrites = ({
  */
 const useEntryFocus = (open: Open | null, benchFachId: string) => {
   const key = openKey(open);
-  const focus = useFormFocus<HTMLButtonElement>(key);
+  const focus = useFormFocus(key);
   const regionRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (key === 'choose') {

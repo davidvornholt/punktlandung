@@ -39,7 +39,7 @@ export const OhneFach = () => {
       history: createMemoryHistory({ initialEntries: ['/'] }),
       routeTree: createRootRoute({
         component: () => (
-          <main className="mx-auto max-w-[75rem] p-4 desk:px-6">
+          <main className="desk:px-6 mx-auto max-w-[75rem] p-4">
             <NotenSection
               faecher={[]}
               halbjahr={halbjahr}

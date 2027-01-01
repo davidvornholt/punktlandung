@@ -67,7 +67,6 @@ export const RulerBar = ({
   const numeralBaseline =
     scale.grades.length === 0 ? baseline.numeralsAlone : baseline.numerals;
   return (
-    // biome-ignore lint/a11y/noAriaHiddenOnFocusable: An SVG group cannot take focus; the rule mistakes it for an element that can. It holds only the bar's decoration.
     <g aria-hidden="true">
       <rect
         data-part="ruler-body"

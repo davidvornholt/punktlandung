@@ -3,8 +3,8 @@ import { describe, expect, it } from 'bun:test';
 import { standardgewichtung } from '#/shared/noten/fach-gewichtung.ts';
 import { EmptyState } from '#/shared/ui/empty-state.tsx';
 import { LeistungLink } from './noten-links.tsx';
-import { NotenList } from './noten-list.tsx';
 import type { SelectableFach } from './noten-list-model.ts';
+import { NotenList } from './noten-list.tsx';
 import type { NotenOperations } from './noten-operations.ts';
 import { NotenSection } from './noten-section.tsx';
 

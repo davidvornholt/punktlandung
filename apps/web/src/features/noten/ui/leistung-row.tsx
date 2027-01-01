@@ -33,7 +33,7 @@ const Row = ({
   const state = leistungState(leistung, today);
   return (
     <li
-      className="border-line-soft border-t transition-colors duration-100 ease-standard first:border-t-0 hover:bg-sheet data-hover:bg-sheet"
+      className="border-line-soft ease-standard hover:bg-sheet data-hover:bg-sheet border-t transition-colors duration-100 first:border-t-0"
       data-hover={flag(highlightId === leistung.id)}
       data-row={leistung.id}
       onPointerEnter={() => onHighlight(leistung.id)}
@@ -64,7 +64,7 @@ export const LeistungOthers = ({
   const headingId = useId();
   return (
     <section aria-labelledby={headingId} className="min-w-0">
-      <h2 className="mb-1 font-bold text-lg" id={headingId}>
+      <h2 className="mb-1 text-lg font-bold" id={headingId}>
         Auch in {fachName}
       </h2>
       <ul>

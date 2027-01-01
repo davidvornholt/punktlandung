@@ -118,9 +118,9 @@ export const GewichtungField = ({
   const percent = verhaeltnis === null ? null : verhaeltnisProzent(verhaeltnis);
   return (
     <div className="@container">
-      <div className="grid @min-[60rem]:grid-cols-[minmax(0,1fr)_34.5rem] grid-cols-1 @min-[60rem]:gap-x-8 gap-y-7">
+      <div className="grid grid-cols-1 gap-y-7 @min-[60rem]:grid-cols-[minmax(0,1fr)_34.5rem] @min-[60rem]:gap-x-8">
         <fieldset className="@container min-w-0">
-          <legend className="font-bold text-lg">Gewichtung</legend>
+          <legend className="text-lg font-bold">Gewichtung</legend>
           <p className={`mt-1 max-w-[60ch] ${hintClass}`}>
             Trage ein, was die Lehrkraft verkündet hat, etwa „60:40
             schriftlich:mündlich“ oder „alle Tests zusammen zählen wie eine
@@ -149,12 +149,12 @@ export const GewichtungField = ({
               />
             ))
           )}
-          <p className="border-line-soft border-t pt-3 text-ink-soft text-sm">
-            <span className="font-bold text-ink">So zählt das Fach:</span>{' '}
+          <p className="border-line-soft text-ink-soft border-t pt-3 text-sm">
+            <span className="text-ink font-bold">So zählt das Fach:</span>{' '}
             {gewichtungsSaetze(state.gewichtung).join(', ')}.
           </p>
         </fieldset>
-        <div className="@min-[60rem]:sticky @min-[60rem]:top-24 @min-[60rem]:self-start bg-paper desk:p-5 py-4 min-[20rem]:p-4">
+        <div className="bg-paper desk:p-5 py-4 min-[20rem]:p-4 @min-[60rem]:sticky @min-[60rem]:top-24 @min-[60rem]:self-start">
           <CalculationExample gewichtung={state.gewichtung} system={system} />
         </div>
       </div>

@@ -1,4 +1,4 @@
-import type * as playwright from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect, test as it } from '@playwright/test';
 
 /** What the Physik fixture of the stories holds. */
@@ -80,7 +80,7 @@ it('lets a Note be chosen with the pointer and lands it when it is saved', async
 });
 
 /** A finger on the page, sent to the browser as it sends real touches. */
-const finger = async (page: playwright.Page) => {
+const finger = async (page: Page) => {
   const client = await page.context().newCDPSession(page);
   const touch = async (
     type: 'touchStart' | 'touchMove' | 'touchEnd',
@@ -101,10 +101,7 @@ const finger = async (page: playwright.Page) => {
 type Point = { readonly x: number; readonly y: number };
 
 /** A place inside the bar, over the column of one value. */
-const placeOver = async (
-  component: playwright.Locator,
-  name: string,
-): Promise<Point> => {
+const placeOver = async (component: Locator, name: string): Promise<Point> => {
   const box = await component
     .getByRole('radio', { name, exact: true })
     .locator('..')

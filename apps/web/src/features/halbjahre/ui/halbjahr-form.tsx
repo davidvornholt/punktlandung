@@ -74,9 +74,9 @@ const klassenstufeCorrectionText = (
  * entered; they follow from the choices.
  */
 const Readout = ({ values }: { readonly values: HalbjahrFormValues }) => (
-  <div className="desk:col-start-2 desk:row-span-3 desk:row-start-1 desk:block flex flex-wrap items-center gap-x-6 gap-y-2 desk:self-start border-line-soft border-t desk:border-t-0 desk:border-l desk:pt-0 pt-4 desk:pl-8">
-    <p className="font-bold text-4xl">{formatHalbjahrLabel(values)}</p>
-    <dl className="desk:mt-4 grid-cols-[auto_minmax(0,1fr)] gap-x-4 desk:gap-y-1 gap-y-0.5 min-[20rem]:grid">
+  <div className="desk:col-start-2 desk:row-span-3 desk:row-start-1 desk:block desk:self-start border-line-soft desk:border-t-0 desk:border-l desk:pt-0 desk:pl-8 flex flex-wrap items-center gap-x-6 gap-y-2 border-t pt-4">
+    <p className="text-4xl font-bold">{formatHalbjahrLabel(values)}</p>
+    <dl className="desk:mt-4 desk:gap-y-1 grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-0.5 min-[20rem]:grid">
       <dt className={hintClass}>Schuljahr</dt>
       <dd>{values.schoolYear}</dd>
       <dt className={hintClass}>Beginn</dt>
@@ -102,8 +102,8 @@ const HeaderFields = ({
 }) => (
   // The three fields stand in one line only where the form's column has the
   // room, which the readout beside it decides, not the width of the window.
-  <div className="@container desk:col-start-1">
-    <div className="grid @[34rem]:grid-cols-[11rem_8.5rem_minmax(0,1fr)] grid-cols-1 gap-4 min-[20rem]:grid-cols-2">
+  <div className="desk:col-start-1 @container">
+    <div className="grid grid-cols-1 gap-4 min-[20rem]:grid-cols-2 @[34rem]:grid-cols-[11rem_8.5rem_minmax(0,1fr)]">
       <label className={labelClass}>
         Klassenstufe
         <select
@@ -138,7 +138,7 @@ const HeaderFields = ({
         </select>
       </label>
       <Segmented
-        className="@[34rem]:col-span-1 max-w-[17rem] min-[20rem]:col-span-2"
+        className="max-w-[17rem] min-[20rem]:col-span-2 @[34rem]:col-span-1"
         legend="Halbjahr"
         name="halbjahr-half"
         onChange={(half) => onUpdate({ half: half === '2' ? 2 : 1 })}
@@ -168,7 +168,7 @@ const Notices = ({
     )}
     {correction === null ? null : (
       <p
-        className="mb-3 border-[1.5px] border-line bg-paper px-3 py-2 text-sm"
+        className="border-line bg-paper mb-3 border-[1.5px] px-3 py-2 text-sm"
         role="status"
       >
         {correction}
@@ -231,7 +231,7 @@ export const HalbjahrForm = ({
 
   return (
     <form
-      className={`${sheetClass} mb-6 animate-eases-in desk:p-6 p-4`}
+      className={`${sheetClass} animate-eases-in desk:p-6 mb-6 p-4`}
       onSubmit={(event) => {
         event.preventDefault();
         if (pending || selectionError !== null) {
@@ -241,8 +241,8 @@ export const HalbjahrForm = ({
       }}
       ref={formRef}
     >
-      <h3 className="font-bold text-lg">{title}</h3>
-      <div className="mt-4 grid desk:grid-cols-[minmax(0,1fr)_17rem] grid-cols-1 desk:grid-rows-[auto_auto_1fr] desk:gap-x-8 gap-y-4">
+      <h3 className="text-lg font-bold">{title}</h3>
+      <div className="desk:grid-cols-[minmax(0,1fr)_17rem] desk:grid-rows-[auto_auto_1fr] desk:gap-x-8 mt-4 grid grid-cols-1 gap-y-4">
         <HeaderFields
           onUpdate={updateValue}
           schoolYears={schoolYearOptions(

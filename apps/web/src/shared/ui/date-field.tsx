@@ -24,8 +24,8 @@ import {
   weekdayFullDateParts,
 } from '../date/date-text.ts';
 import { buttonClass } from './form-classes.ts';
-import { iconSize, iconStroke } from './icon.ts';
 import { IconButton } from './icon-button.tsx';
+import { iconSize, iconStroke } from './icon.ts';
 import { prefersReducedMotion } from './motion.ts';
 
 const earliest = '0000-01-01';
@@ -79,7 +79,6 @@ const useKeptInView = (
   dialogRef: RefObject<HTMLDivElement | null>,
   month: string,
 ) => {
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `month` is not read here; it is what changes the calendar's height.
   useEffect(() => {
     dialogRef.current?.scrollIntoView({
       behavior: prefersReducedMotion() ? 'auto' : 'smooth',
@@ -138,16 +137,16 @@ const Calendar = ({
   };
 
   return (
-    // biome-ignore lint/a11y/noNoninteractiveElementInteractions: The dialog listens for Escape and the arrow keys on behalf of the buttons inside it, which are what takes focus.
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- The dialog listens for Escape and the arrow keys on behalf of the buttons inside it, which are what takes focus.
     <div
       aria-label="Datum wählen"
-      className="@container absolute top-full left-0 z-20 mt-1.5 desk:w-[300px] w-full animate-eases-in border-[1.5px] border-ink bg-sheet @max-[14rem]:px-0.5 px-2.5 pt-2 pb-2.5"
+      className="desk:w-[300px] animate-eases-in border-ink bg-sheet @container absolute top-full left-0 z-20 mt-1.5 w-full border-[1.5px] px-2.5 pt-2 pb-2.5 @max-[14rem]:px-0.5"
       onKeyDown={onKeyDown}
       ref={dialogRef}
       role="dialog"
     >
       {/* Where the month's name leaves no room for the buttons beside it, as with large text on a small phone, it takes a row of its own above them. */}
-      <div className="mb-1 flex @max-[14rem]:flex-wrap items-center justify-between">
+      <div className="mb-1 flex items-center justify-between @max-[14rem]:flex-wrap">
         <IconButton
           disabled={dayAfter(month, -1) === null}
           icon={ChevronLeft}
@@ -168,13 +167,13 @@ const Calendar = ({
         />
       </div>
       <div
-        className="grid grid-cols-7 @max-[14rem]:gap-0 gap-0.5"
+        className="grid grid-cols-7 gap-0.5 @max-[14rem]:gap-0"
         ref={gridRef}
       >
         {weekdayHeads.map((weekday) => (
           <span
             aria-hidden="true"
-            className="grid h-[26px] place-items-center @max-[14rem]:text-[min(0.75rem,8cqi)] text-ink-soft text-xs"
+            className="text-ink-soft grid h-[26px] place-items-center text-xs @max-[14rem]:text-[min(0.75rem,8cqi)]"
             key={weekday}
           >
             {weekday}
@@ -285,14 +284,14 @@ export const DateField = ({
   };
   return (
     <div className={`@container relative ${className ?? ''}`} ref={hostRef}>
-      <span className="block text-ink-soft text-sm" id={labelId}>
+      <span className="text-ink-soft block text-sm" id={labelId}>
         {label}
       </span>
       <button
         aria-expanded={open}
         aria-haspopup="dialog"
         aria-labelledby={`${labelId} ${valueId}`}
-        className="mt-1.5 flex min-h-[2.625rem] w-full items-center justify-between gap-2.5 border-[1.5px] border-ink bg-paper px-3 text-left disabled:cursor-not-allowed disabled:opacity-45"
+        className="border-ink bg-paper mt-1.5 flex min-h-[2.625rem] w-full items-center justify-between gap-2.5 border-[1.5px] px-3 text-left disabled:cursor-not-allowed disabled:opacity-45"
         disabled={disabled}
         onClick={() => setOpen(!open)}
         ref={buttonRef}
@@ -310,7 +309,7 @@ export const DateField = ({
         </span>
         <CalendarDays
           aria-hidden={true}
-          className="@max-[9rem]:hidden shrink-0"
+          className="shrink-0 @max-[9rem]:hidden"
           size={iconSize}
           strokeWidth={iconStroke}
         />

@@ -10,8 +10,8 @@ import {
 import { toSechser } from '#/shared/noten/notenwert.ts';
 import { prefersReducedMotion } from '#/shared/ui/motion.ts';
 import {
-  type BalancePaint,
   balanceConfigs,
+  type BalancePaint,
   useBalance,
 } from '#/shared/ui/ruler/balance.ts';
 import { tenths } from '#/shared/ui/ruler/geometry.ts';
@@ -289,7 +289,7 @@ export const useHeroMotion = ({
   // The figure is measured to place it; once the font has loaded it is wider.
   useEffect(() => {
     let current = true;
-    document.fonts.ready.then(() => {
+    void document.fonts.ready.then(() => {
       if (current) {
         if (parts.figure.current !== null) {
           textLengths.delete(parts.figure.current);

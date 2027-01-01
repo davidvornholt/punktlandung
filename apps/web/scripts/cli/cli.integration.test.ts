@@ -132,7 +132,7 @@ describe('punktlandung against a database', () => {
 
   it('chooses a Halbjahr by label or id, as the door passes them', () =>
     withSeededDatabase(async (pool, app) => {
-      const [chosen] = app.halbjahre.filter(
+      const chosen = app.halbjahre.find(
         (halbjahr) => halbjahr.id !== app.defaultId,
       );
       if (chosen === undefined) {

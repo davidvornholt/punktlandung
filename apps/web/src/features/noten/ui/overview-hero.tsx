@@ -7,12 +7,12 @@ import type { TrendEntry } from '../services/trend-calculation.ts';
 import type { Arrival } from './hero-dots-model.ts';
 import { HeroFigure } from './hero-figure.tsx';
 import {
-  type HeroHalbjahr,
-  type HeroLegendItem,
   heroCaption,
   heroDots,
   heroFigureLabel,
+  type HeroHalbjahr,
   heroLegend,
+  type HeroLegendItem,
   heroValueText,
   monthText,
 } from './hero-model.ts';
@@ -34,7 +34,7 @@ const Legend = memo(
   ({ items }: { readonly items: ReadonlyArray<HeroLegendItem> }) => (
     <ul
       aria-label="Legende"
-      className="mt-2.5 flex flex-wrap gap-x-3.5 gap-y-1 text-ink-soft text-xs"
+      className="text-ink-soft mt-2.5 flex flex-wrap gap-x-3.5 gap-y-1 text-xs"
     >
       {items.map((item) => (
         <li className="flex items-center gap-1.5" key={item.key}>
@@ -70,19 +70,19 @@ const VerlaufTable = memo(
     const model = useMemo(() => createTrendTextModel(entries), [entries]);
     return (
       <details className="group mt-1.5">
-        <summary className="inline-flex min-h-9 cursor-pointer items-center gap-1 text-ink-soft text-sm hover:text-ink">
+        <summary className="text-ink-soft hover:text-ink inline-flex min-h-9 cursor-pointer items-center gap-1 text-sm">
           <ChevronRight
             aria-hidden={true}
-            className="transition-transform duration-150 ease-standard group-open:rotate-90"
+            className="ease-standard transition-transform duration-150 group-open:rotate-90"
             size={buttonIconSize}
             strokeWidth={iconStroke}
           />
           Verlauf als Tabelle
         </summary>
-        <p className="mt-1.5 max-w-[70ch] text-ink-soft text-sm">
+        <p className="text-ink-soft mt-1.5 max-w-[70ch] text-sm">
           {model.summary}
         </p>
-        <div className="mt-3 overflow-x-auto border-[1.5px] border-ink bg-sheet">
+        <div className="border-ink bg-sheet mt-3 overflow-x-auto border-[1.5px]">
           <table className="w-full min-w-max border-collapse text-left text-sm">
             <caption className="sr-only">
               Alle Noten mit dem Gesamtschnitt nach jeder Note
@@ -192,20 +192,20 @@ export const OverviewHero = ({
           label={heroFigureLabel(entries, count)}
         />
         <div
-          className={`desk:absolute desk:bottom-1.5 desk:mt-0 mt-2.5 desk:w-[min(25rem,34%)] ${captionRight ? 'desk:right-0' : 'desk:left-0'}`}
+          className={`desk:absolute desk:bottom-1.5 desk:mt-0 desk:w-[min(25rem,34%)] mt-2.5 ${captionRight ? 'desk:right-0' : 'desk:left-0'}`}
           ref={captionRef}
         >
-          <p className="font-bold text-xl">{caption.title}</p>
-          <p className="mt-1 min-h-[4.35em] text-ink-soft text-sm">
+          <p className="text-xl font-bold">{caption.title}</p>
+          <p className="text-ink-soft mt-1 min-h-[4.35em] text-sm">
             {caption.text}
             {playing || caption.landed === null ? null : ` ${caption.landed}`}
           </p>
           <Legend items={legend} />
         </div>
       </div>
-      <div className="mt-7.5 mb-1.5 flex flex-wrap desk:flex-nowrap items-center gap-x-3.5 gap-y-1">
-        <h2 className="desk:mr-0 mr-auto font-bold text-xl">Verlauf</h2>
-        <p className="desk:order-none order-last desk:mr-auto basis-full desk:basis-auto text-ink-soft text-sm">
+      <div className="desk:flex-nowrap mt-7.5 mb-1.5 flex flex-wrap items-center gap-x-3.5 gap-y-1">
+        <h2 className="desk:mr-0 mr-auto text-xl font-bold">Verlauf</h2>
+        <p className="desk:order-none desk:mr-auto desk:basis-auto text-ink-soft order-last basis-full text-sm">
           {first === undefined
             ? null
             : `Wo die Skala seit ${monthText(first.datum)} im Gleichgewicht war. Ziehen dreht die Zeit zurück.`}

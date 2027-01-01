@@ -204,7 +204,7 @@ export const HeroFigure = (props: HeroFigureProps) => {
   return (
     // On a phone the figure spans the screen, and the canvas's margin beyond it must not let the page scroll sideways.
     <div
-      className="relative -mx-4 desk:mx-0 min-w-0 max-desk:overflow-x-clip"
+      className="desk:mx-0 max-desk:overflow-x-clip relative -mx-4 min-w-0"
       ref={hostRef}
     >
       {width === null ? null : <HeroSvg {...props} width={width} />}

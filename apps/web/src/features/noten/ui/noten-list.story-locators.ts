@@ -1,6 +1,4 @@
-import type * as playwright from '@playwright/test';
-
-type Locator = playwright.Locator;
+import type { Locator } from '@playwright/test';
 
 /** Die Zeile einer Note der Geschichte. Ihr Text taugt nicht als Kennzeichen: die Löschfrage ersetzt ihn. */
 const rowOf = (component: Locator, id: string) =>

@@ -17,12 +17,5 @@
   "routerOnly": false,
   "version": 1,
   "framework": "react",
-  "chosenAddOns": [
-    "drizzle",
-    "better-auth",
-    "tanstack-query",
-    "form",
-    "t3env",
-    "biome"
-  ]
+  "chosenAddOns": ["drizzle", "better-auth", "tanstack-query", "form", "t3env"]
 }

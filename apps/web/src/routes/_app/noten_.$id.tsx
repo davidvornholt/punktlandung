@@ -36,7 +36,7 @@ const LeistungPage = () => {
    * loaded Leistung knows that year. The Fächer therefore hang on the query
    * the page itself uses, which the two share through the cache.
    */
-  // biome-ignore lint/plugin: LeistungDetail uses the same query and shows its error.
+  // eslint-disable-next-line standards/no-unread-query-error -- LeistungDetail uses the same query and shows its error.
   const detailQuery = useQuery(
     leistungQueryOptions(liveLeistungOperations, id),
   );

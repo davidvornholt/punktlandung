@@ -1,4 +1,4 @@
-import type * as playwright from '@playwright/test';
+import type { Locator } from '@playwright/test';
 import { expect, test as it } from '@playwright/test';
 
 import { conversionTable } from '#/shared/noten/conversion-table.ts';
@@ -11,7 +11,7 @@ const story = 'features/halbjahre/ui/conversion-reference/Default';
 const barOfNoten =
   'Skala der Noten 6 bis 1 mit den Notenpunkten 0 bis 14 an den amtlichen Stellen';
 
-const rowWithHeader = (component: playwright.Locator, header: string) =>
+const rowWithHeader = (component: Locator, header: string) =>
   component.getByRole('rowheader', { name: header, exact: true }).locator('..');
 
 it('distinguishes official and interpolated rows accessibly', async ({

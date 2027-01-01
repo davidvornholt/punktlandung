@@ -1,4 +1,4 @@
-import type * as playwright from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect, test as it } from '@playwright/test';
 
 /**
@@ -131,8 +131,8 @@ type HeldLanding = {
  * circle is not there yet. Records the tips the page names on `component`.
  */
 const holdLanding = async (
-  page: playwright.Page,
-  component: playwright.Locator,
+  page: Page,
+  component: Locator,
 ): Promise<HeldLanding> => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const slider = component.getByRole('slider');
@@ -176,17 +176,14 @@ const holdLanding = async (
 };
 
 /** Stops recording tips and lets the page's frames run on. */
-const letGo = async (
-  page: playwright.Page,
-  component: playwright.Locator,
-): Promise<void> => {
+const letGo = async (page: Page, component: Locator): Promise<void> => {
   await component.evaluate((root) =>
     (root as Element & { stopTelling?: AbortController }).stopTelling?.abort(),
   );
   await page.evaluate(() => (globalThis as { held?: HeldFrames }).held?.thaw());
 };
 
-const toldTip = (component: playwright.Locator) =>
+const toldTip = (component: Locator) =>
   component.evaluate((root) => (root as Element & { tip?: string }).tip);
 
 it('nennt die Note eines Punkts, auf den man zeigt, während er noch landet', async ({

@@ -1,8 +1,7 @@
 // The gallery loads the global stylesheet the app's root route links.
 import '../../src/styles.css';
 
-// Biome resolves only React's function exports by name, so StrictMode comes off the default export.
-import React, { type ComponentType } from 'react';
+import { type ComponentType, StrictMode } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot, type Root } from 'react-dom/client';
 
@@ -85,9 +84,9 @@ const mount = async ({
   renderErrors.splice(0);
   flushSync(() => {
     target.render(
-      <React.StrictMode>
+      <StrictMode>
         <Story {...props} />
-      </React.StrictMode>,
+      </StrictMode>,
     );
   });
   if (renderErrors.length > 0) {
