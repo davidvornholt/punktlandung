@@ -1,5 +1,5 @@
 import { scanWcag22AaViolations } from '@davidvornholt/browser-testing/axe';
-import type * as playwright from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 import { appOrigin } from './addresses.ts';
 
@@ -9,7 +9,7 @@ import { appOrigin } from './addresses.ts';
  */
 
 /** Hell und dunkel sind zwei Farbsätze mit eigenen Kontrasten, also wird jede Seite in beiden geprüft. */
-const scanInBothColorSchemes = async (page: playwright.Page) => {
+const scanInBothColorSchemes = async (page: Page) => {
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
     expect(await scanWcag22AaViolations(page)).toEqual([]);

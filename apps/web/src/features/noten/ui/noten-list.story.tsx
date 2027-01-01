@@ -5,8 +5,8 @@ import { standardgewichtung } from '#/shared/noten/fach-gewichtung.ts';
 import { notenKey } from '#/shared/query/query-keys.ts';
 import type { Leistung } from '../services/noten-service.ts';
 import { PlainLeistungLink } from './noten-links.story-fixtures.tsx';
-import { NotenList } from './noten-list.tsx';
 import type { NotenListSearch } from './noten-list-model.ts';
+import { NotenList } from './noten-list.tsx';
 import type { NotenOperations } from './noten-operations.ts';
 
 type Outcome = 'failure' | 'success';
@@ -253,7 +253,7 @@ const NotenListScenario = ({
   );
   return (
     <QueryClientProvider client={queryClient}>
-      <main className="mx-auto max-w-[75rem] p-4 desk:px-6">
+      <main className="desk:px-6 mx-auto max-w-[75rem] p-4">
         <NotenList
           faecher={waehlbareFaecher(scenario)}
           halbjahr={halbjahr}

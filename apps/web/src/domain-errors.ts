@@ -18,9 +18,9 @@ import {
 } from '#/features/halbjahre/errors/halbjahr-errors.ts';
 import {
   FachNotInSchoolYear,
+  HalbjahrNotFound as NotenHalbjahrNotFound,
   InvalidNotenwert,
   NoteNotFound,
-  HalbjahrNotFound as NotenHalbjahrNotFound,
   NotenwertRequired,
   NoteOutsideHalbjahr,
   NoteSubmissionIdMissing,

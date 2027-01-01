@@ -63,7 +63,6 @@ export class NoteSubmissionIdMissing extends Schema.TaggedError<NoteSubmissionId
   'AbgabeOhneId',
   {},
 ) {
-  // biome-ignore lint/nursery/useThisInClassMethods: Die Meldung hängt von keinem Feld ab, muss aber wie bei jedem fachlichen Fehler als `message` ankommen.
   override get message(): string {
     return 'Diese Seite wurde vor einem Update geladen und kann die Note nicht mehr speichern. Lade die Seite neu und trage die Note noch einmal ein.';
   }

@@ -29,7 +29,7 @@ const career = [
 describe('halbjahrLooks', () => {
   it('färbt das laufende Halbjahr rot und lässt ältere verblassen', () => {
     const looks = halbjahrLooks(career, today);
-    expect([...career.map((halbjahr) => looks.get(halbjahr.id))]).toEqual([
+    expect(career.map((halbjahr) => looks.get(halbjahr.id))).toEqual([
       'stratum0',
       'stratum1',
       'stratum2',

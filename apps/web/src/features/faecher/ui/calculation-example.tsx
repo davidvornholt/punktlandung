@@ -36,7 +36,7 @@ const ExampleRowView = ({
           <span className="flex items-baseline gap-x-1.5" key={note.id}>
             {index === 0 ? null : <span aria-hidden="true">·</span>}
             <span
-              className="-mx-0.5 whitespace-nowrap px-0.5 transition-colors duration-150 ease-standard data-marked:bg-ruler data-marked:text-ruler-ink"
+              className="ease-standard data-marked:bg-ruler data-marked:text-ruler-ink -mx-0.5 px-0.5 whitespace-nowrap transition-colors duration-150"
               data-marked={flag(note.id === highlightId)}
               onPointerEnter={() => onHighlight(note.id)}
               onPointerLeave={() => onHighlight(null)}
@@ -46,7 +46,7 @@ const ExampleRowView = ({
           </span>
         ))}
         {row.sammelnote === null ? null : (
-          <span className="inline-flex items-center gap-1 self-center whitespace-nowrap text-ink-soft">
+          <span className="text-ink-soft inline-flex items-center gap-1 self-center whitespace-nowrap">
             <ArrowRight
               aria-hidden={true}
               size={arrowSize}
@@ -58,7 +58,7 @@ const ExampleRowView = ({
         )}
       </span>
     </td>
-    <td className={`${cellClass} whitespace-nowrap text-right`}>{row.share}</td>
+    <td className={`${cellClass} text-right whitespace-nowrap`}>{row.share}</td>
   </tr>
 );
 
@@ -82,7 +82,7 @@ export const CalculationExample = ({
   const [highlightId, setHighlightId] = useState<string | null>(null);
   return (
     <section aria-label="Rechenbeispiel">
-      <h4 className="font-bold text-lg">Rechenbeispiel</h4>
+      <h4 className="text-lg font-bold">Rechenbeispiel</h4>
       <p className={`mt-1 ${hintClass}`}>
         Acht erfundene Noten, gerechnet mit dieser Gewichtung. Die Fläche einer
         Scheibe zeigt, wie viel die Note zählt.
@@ -130,7 +130,7 @@ export const CalculationExample = ({
       </div>
       <p className="border-line-soft border-t pt-2.5 text-sm">
         {example.wertungsbereiche === null ? null : (
-          <span className="block text-ink-soft">
+          <span className="text-ink-soft block">
             {example.wertungsbereiche}
           </span>
         )}

@@ -1,16 +1,11 @@
-/* biome-ignore lint/nursery/useLayeredStyles: The imported stylesheet declares its own cascade layers. */
 @import "tailwindcss";
-/* biome-ignore lint/nursery/useLayeredStyles: The imported stylesheet declares its own cascade layers. */
 @import "@punktlandung/ui/theme.css";
 
 @import "@fontsource/b612/400.css" layer(base);
 @import "@fontsource/b612/700.css" layer(base);
 
-/* biome-ignore lint/nursery/useLayeredStyles: The imported stylesheet declares its own cascade layer. */
 @import "./shared/ui/ruler/ruler.css";
-/* biome-ignore lint/nursery/useLayeredStyles: The imported stylesheet declares its own cascade layer. */
 @import "./shared/ui/shell.css";
-/* biome-ignore lint/nursery/useLayeredStyles: The imported stylesheet declares its own cascade layer. */
 @import "./features/noten/ui/overview.css";
 
 @layer base {

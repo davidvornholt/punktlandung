@@ -1,10 +1,10 @@
-import type * as playwright from '@playwright/test';
+import type { Locator } from '@playwright/test';
 import { expect, test as it } from '@playwright/test';
 
-const rowNamed = (component: playwright.Locator, name: string) =>
+const rowNamed = (component: Locator, name: string) =>
   component.getByRole('listitem').filter({ hasText: name });
 
-const startDeletion = async (row: playwright.Locator) => {
+const startDeletion = async (row: Locator) => {
   await row.getByRole('button', { name: 'Löschen' }).click();
   await row.getByRole('button', { name: 'Wirklich löschen' }).click();
   await expect(
@@ -12,7 +12,7 @@ const startDeletion = async (row: playwright.Locator) => {
   ).toBeDisabled();
 };
 
-const completeDeletion = (component: playwright.Locator) =>
+const completeDeletion = (component: Locator) =>
   component.getByTestId('complete-deletion').dispatchEvent('click');
 
 it('closes a same-row editor before restoring deletion focus', async ({

@@ -174,7 +174,6 @@ export const HeldDiscLayer = ({
   const from = held.y + held.r + plumb.fromGap;
   const to = held.restY + held.r - plumb.toGap;
   return (
-    // biome-ignore lint/a11y/noAriaHiddenOnFocusable: An SVG group cannot take focus; the rule mistakes it for an element that can. The Note being entered is said by the form.
     <g aria-hidden="true">
       {held.parked || to - from < plumb.minLength ? null : (
         <path

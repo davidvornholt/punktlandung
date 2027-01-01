@@ -14,8 +14,8 @@ import {
 } from '#/shared/ui/form-classes.ts';
 import { useFormFocus } from '#/shared/ui/form-focus.ts';
 import { buttonIconSize, iconStroke } from '#/shared/ui/icon.ts';
-import { ListQueryHints } from '#/shared/ui/query-state.tsx';
 import { determineQueryState } from '#/shared/ui/query-state-model.ts';
+import { ListQueryHints } from '#/shared/ui/query-state.tsx';
 import { retryWithFocus } from '#/shared/ui/refresh-retry.ts';
 import type { FachFields } from '../schemas/fach-schema.ts';
 import type { Fach } from '../services/fach-service.ts';
@@ -171,7 +171,7 @@ const SectionHead = ({
 }) => (
   <div className="flex min-h-10 flex-wrap items-center justify-between gap-x-4 gap-y-3">
     <div className="flex flex-wrap items-baseline gap-x-3.5 gap-y-0.5">
-      <h2 className="font-bold text-2xl">Schuljahr {schoolYear}</h2>
+      <h2 className="text-2xl font-bold">Schuljahr {schoolYear}</h2>
       <p className="text-ink-soft text-sm">
         {count === null
           ? notensystemText(system)

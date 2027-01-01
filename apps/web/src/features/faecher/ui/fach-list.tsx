@@ -24,7 +24,7 @@ const GewichtungSentence = ({
 }) => {
   const [split, ...rules] = gewichtungsSaetze(gewichtung);
   return (
-    <p className="mt-2.5 text-ink-soft text-sm">
+    <p className="text-ink-soft mt-2.5 text-sm">
       <span className="sr-only">
         {split}
         {rules.length === 0 ? '.' : ', '}
@@ -57,8 +57,8 @@ const ArchiveQuestion = ({
   const keepRef = useRef<HTMLButtonElement>(null);
   useEffect(() => keepRef.current?.focus(), []);
   return (
-    <div className="mt-3 flex animate-eases-in flex-wrap items-center justify-between gap-x-6 gap-y-2">
-      <p className="max-w-[62ch] text-pretty text-sm" id={textId}>
+    <div className="animate-eases-in mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+      <p className="max-w-[62ch] text-sm text-pretty" id={textId}>
         <b>{fach.name} archivieren?</b> Das Fach verschwindet aus dieser Liste
         und nimmt keine neuen Noten mehr an. Seine bisherigen Noten bleiben und
         zählen weiter. Zurückholen lässt es sich in der App nicht.
@@ -110,21 +110,21 @@ const FachRow = ({
   const archiveRef = useRef<HTMLButtonElement>(null);
   return (
     <li
-      className="border-line border-t desk:py-5 py-4 first:border-t-0"
+      className="border-line desk:py-5 border-t py-4 first:border-t-0"
       data-fach-row={fach.id}
     >
-      <div className="grid desk:grid-cols-[12.5rem_minmax(0,1fr)_auto] grid-cols-[minmax(0,1fr)_auto] items-start gap-x-6 gap-y-3 max-[20rem]:flex max-[20rem]:flex-col max-[20rem]:items-stretch">
-        <div className="min-w-0 desk:pt-1">
-          <h3 className="wrap-break-word hyphens-auto font-bold text-lg">
+      <div className="desk:grid-cols-[12.5rem_minmax(0,1fr)_auto] grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-6 gap-y-3 max-[20rem]:flex max-[20rem]:flex-col max-[20rem]:items-stretch">
+        <div className="desk:pt-1 min-w-0">
+          <h3 className="text-lg font-bold wrap-break-word hyphens-auto">
             {fach.name}
           </h3>
           <p className="text-ink-soft text-sm">{fach.shortName}</p>
         </div>
-        <div className="@container col-span-2 desk:col-span-1 desk:col-start-2 desk:row-start-1 row-start-2 min-w-0">
+        <div className="desk:col-span-1 desk:col-start-2 desk:row-start-1 @container col-span-2 row-start-2 min-w-0">
           <GewichtungFigure gewichtung={fach.gewichtung} />
           <GewichtungSentence gewichtung={fach.gewichtung} />
         </div>
-        <div className="col-start-2 desk:col-start-3 row-start-1 flex items-center gap-0.5">
+        <div className="desk:col-start-3 col-start-2 row-start-1 flex items-center gap-0.5">
           <IconButton
             aria-expanded={editor !== null}
             data-fach-edit=""
@@ -188,8 +188,7 @@ export const FachList = ({
   readonly archiveMutation: ListMutation<string>;
   /** The Fach that is being changed and its form. */
   readonly editor?:
-    | { readonly id: string; readonly form: ReactNode }
-    | undefined;
+    { readonly id: string; readonly form: ReactNode } | undefined;
   readonly onArchive: (id: string) => void;
   readonly onEdit: (fach: Fach, trigger: HTMLButtonElement) => void;
 }) => (

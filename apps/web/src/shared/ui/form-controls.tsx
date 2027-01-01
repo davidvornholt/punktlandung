@@ -34,7 +34,7 @@ export const Checkbox = ({
       />
       <svg
         aria-hidden={true}
-        className="pointer-events-none absolute inset-0 size-[1.125rem] stroke-paper opacity-0 transition-opacity duration-150 ease-standard peer-checked:opacity-100 forced-colors:hidden"
+        className="stroke-paper ease-standard pointer-events-none absolute inset-0 size-[1.125rem] opacity-0 transition-opacity duration-150 peer-checked:opacity-100 forced-colors:hidden"
         fill="none"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -73,7 +73,7 @@ export const Radio = ({
       <input
         aria-describedby={described ? descriptionId : undefined}
         checked={checked}
-        className={`${controlClass} rounded-full bg-clip-content p-[3px] checked:bg-ink ${described ? 'mt-0.5' : ''}`}
+        className={`${controlClass} checked:bg-ink rounded-full bg-clip-content p-[3px] ${described ? 'mt-0.5' : ''}`}
         name={name}
         onChange={onSelect}
         type="radio"

@@ -120,7 +120,7 @@ export const VerhaeltnisChoice = ({
           Festes Verhältnis schriftlich : mündlich
         </Radio>
         {verhaeltnis === null ? null : (
-          <div className="@container ml-[1.75rem] animate-eases-in space-y-3">
+          <div className="animate-eases-in @container ml-[1.75rem] space-y-3">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
               <ShareField
                 bereich="schriftlich"
@@ -141,7 +141,7 @@ export const VerhaeltnisChoice = ({
               />
               {invalid ? (
                 <span
-                  className="font-bold text-critical text-sm"
+                  className="text-critical text-sm font-bold"
                   id={errorId}
                   role="alert"
                 >

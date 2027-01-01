@@ -139,7 +139,7 @@ export const NoteRow = ({
   return (
     <li
       aria-busy={rowState.pending || undefined}
-      className={`grid grid-cols-1 items-center border-line-soft border-t transition-colors duration-100 ease-standard first:border-t-0 hover:bg-sheet data-hover:bg-sheet min-[20rem]:grid-cols-[minmax(0,1fr)_auto] ${marked ? 'animate-marked' : ''}`}
+      className={`border-line-soft ease-standard hover:bg-sheet data-hover:bg-sheet grid grid-cols-1 items-center border-t transition-colors duration-100 first:border-t-0 min-[20rem]:grid-cols-[minmax(0,1fr)_auto] ${marked ? 'animate-marked' : ''}`}
       data-hover={flag(highlighted)}
       data-row={leistung.id}
       onPointerEnter={() => onHighlight(leistung.id)}

@@ -1,9 +1,9 @@
-import type * as playwright from '@playwright/test';
+import type { Locator } from '@playwright/test';
 import { expect, test as it } from '@playwright/test';
 
 const stories = 'features/halbjahre/ui/halbjahr-timeline';
 
-const figure = (component: playwright.Locator) => component.getByRole('img');
+const figure = (component: Locator) => component.getByRole('img');
 
 /** How the summary ends when the form holds a Halbjahr over the line. */
 const heldSentence = /Gestrichelt: J1\.2, wie es im Formular steht\.$/u;
@@ -13,7 +13,7 @@ const heldSentence = /Gestrichelt: J1\.2, wie es im Formular steht\.$/u;
  * them on the same line. Estimated widths place them, so the browser has the
  * last word.
  */
-const misplacedTexts = (component: playwright.Locator) =>
+const misplacedTexts = (component: Locator) =>
   figure(component).evaluate((svg) => {
     const frame = svg.getBoundingClientRect();
     const texts = [...svg.querySelectorAll('text')].map((text) => ({

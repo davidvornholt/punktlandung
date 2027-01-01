@@ -115,8 +115,13 @@ const NotenPage = () => {
   // The Halbjahr stays in the address while what is open on the page changes.
   const shown =
     halbjahr.id === defaultValue?.id ? {} : { halbjahr: halbjahr.id };
-  const onSearch: SearchChange = (next, { replace }) =>
-    navigate({ search: { ...shown, ...next }, replace, resetScroll: false });
+  const onSearch: SearchChange = (next, { replace }) => {
+    void navigate({
+      search: { ...shown, ...next },
+      replace,
+      resetScroll: false,
+    });
+  };
   return (
     <>
       {head(

@@ -57,9 +57,9 @@ const GewichtStepper = ({
   readonly onChange: (gewicht: number) => void;
 }) => (
   <fieldset className="min-w-0">
-    <legend className="mb-1.5 text-ink-soft text-sm">Gewicht</legend>
+    <legend className="text-ink-soft mb-1.5 text-sm">Gewicht</legend>
     <div
-      className={`inline-flex items-stretch border-[1.5px] border-ink bg-paper ${narrowStepper}`}
+      className={`border-ink bg-paper inline-flex items-stretch border-[1.5px] ${narrowStepper}`}
     >
       <button
         aria-label="Gewicht verringern"
@@ -75,7 +75,7 @@ const GewichtStepper = ({
         />
       </button>
       <output
-        className={`grid min-w-[4.75rem] place-items-center border-line border-x px-2 text-[0.90625rem] ${narrowFigure}`}
+        className={`border-line grid min-w-[4.75rem] place-items-center border-x px-2 text-[0.90625rem] ${narrowFigure}`}
       >
         {gewichtText(gewicht)}
       </output>
@@ -100,7 +100,7 @@ const GewichtStepper = ({
 const kindOptions = leistungsartReihenfolge.map((kind) => ({
   value: kind,
   label: (
-    <span className="-mx-2 desk:mx-0 desk:text-ui text-sm">
+    <span className="desk:mx-0 desk:text-ui -mx-2 text-sm">
       {leistungsartLabel[kind]}
     </span>
   ),
@@ -151,7 +151,7 @@ export const NoteEntryForm = ({
   return (
     <form
       aria-labelledby={titleId}
-      className={`${sheetClass} animate-eases-in desk:px-5 px-3.5 desk:pt-4 pt-3.5`}
+      className={`${sheetClass} animate-eases-in desk:px-5 desk:pt-4 px-3.5 pt-3.5`}
       data-note-entry=""
       id={formId}
       noValidate={true}
@@ -165,9 +165,9 @@ export const NoteEntryForm = ({
        * fit; the width is in rem, so it follows the text size.
        */}
       <div className="@container">
-        <div className="@min-[15.5rem]:flex items-baseline justify-between gap-3">
+        <div className="items-baseline justify-between gap-3 @min-[15.5rem]:flex">
           <h3
-            className="wrap-break-word min-w-0 font-bold text-lg"
+            className="min-w-0 text-lg font-bold wrap-break-word"
             id={titleId}
           >
             {entryTitle(leistung, fach.name)}
@@ -175,7 +175,7 @@ export const NoteEntryForm = ({
           {onOtherFach === undefined ? null : (
             <button
               // The words are small; what answers a finger reaches further than they do.
-              className={`${linkClass} relative @min-[15.5rem]:mt-0 mt-1 min-h-7 whitespace-nowrap text-ink-soft text-sm after:absolute after:-inset-2 hover:text-ink disabled:cursor-not-allowed disabled:opacity-45`}
+              className={`${linkClass} text-ink-soft hover:text-ink relative mt-1 min-h-7 text-sm whitespace-nowrap after:absolute after:-inset-2 disabled:cursor-not-allowed disabled:opacity-45 @min-[15.5rem]:mt-0`}
               disabled={pending}
               onClick={onOtherFach}
               type="button"
@@ -207,16 +207,16 @@ export const NoteEntryForm = ({
         value={draft.datum}
       />
       <details className="group mt-3" open={extraOpen}>
-        <summary className="inline-flex desk:min-h-9 min-h-11 cursor-pointer items-center gap-1.5 pr-1.5 text-[0.875rem] text-ink-soft hover:text-ink">
+        <summary className="desk:min-h-9 text-ink-soft hover:text-ink inline-flex min-h-11 cursor-pointer items-center gap-1.5 pr-1.5 text-[0.875rem]">
           <ChevronRight
             aria-hidden={true}
-            className="transition-transform duration-150 ease-standard group-open:rotate-90"
+            className="ease-standard transition-transform duration-150 group-open:rotate-90"
             size={buttonIconSize}
             strokeWidth={iconStroke}
           />
           Gewicht und Notiz
         </summary>
-        <div className="@container grid desk:grid-cols-[auto_minmax(0,1fr)] gap-x-3.5 gap-y-3 pt-1.5">
+        <div className="desk:grid-cols-[auto_minmax(0,1fr)] @container grid gap-x-3.5 gap-y-3 pt-1.5">
           <GewichtStepper
             gewicht={draft.gewicht}
             onChange={(gewicht) => onChange({ ...draft, gewicht })}
@@ -247,7 +247,7 @@ export const NoteEntryForm = ({
        * there they stay at its end. Media queries measure rem in the text size
        * the reader has set.
        */}
-      <div className="bottom-[calc(4.75rem+env(safe-area-inset-bottom))] desk:bottom-0 z-10 -mx-3.5 desk:-mx-5 mt-4 flex flex-wrap gap-2 border-line-soft border-t bg-sheet desk:px-5 px-3.5 desk:pt-3.5 pt-3 desk:pb-4 pb-5 [@media(width>=15rem)_and_(height>=20.5rem)]:sticky">
+      <div className="desk:bottom-0 desk:-mx-5 border-line-soft bg-sheet desk:px-5 desk:pt-3.5 desk:pb-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-10 -mx-3.5 mt-4 flex flex-wrap gap-2 border-t px-3.5 pt-3 pb-5 [@media(width>=15rem)_and_(height>=20.5rem)]:sticky">
         {/* Why a save failed is said where the button is that was pressed, so it is in sight wherever the sheet has been scrolled to. */}
         {error === null ? null : (
           <p className={`${errorBoxClass} mb-1 basis-full`} role="alert">
@@ -263,7 +263,7 @@ export const NoteEntryForm = ({
            * line beside the other button, that one goes to the next row; only
            * a line wider than the row breaks.
            */
-          className={`${primaryButtonClass} min-w-0 max-w-96 desk:flex-none flex-auto`}
+          className={`${primaryButtonClass} desk:flex-none max-w-96 min-w-0 flex-auto`}
           type="submit"
         >
           <span className={wrappingWords}>

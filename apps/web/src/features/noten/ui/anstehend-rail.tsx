@@ -17,8 +17,8 @@ import type {
   UpcomingLeistung,
 } from '../services/upcoming-calculation.ts';
 import {
-  type RailLayout,
   railItemHeight,
+  type RailLayout,
   railLayout,
 } from './anstehend-layout.ts';
 import { useIsDesk } from './overview-media.ts';
@@ -40,7 +40,7 @@ const RailItem = ({ leistung }: { readonly leistung: UpcomingLeistung }) => {
   const stripesId = `stripes-${useId().replaceAll(notIdCharacters, '')}`;
   return (
     <Link
-      className="group absolute inset-x-0 grid min-h-12 -translate-y-1/2 desk:grid-cols-[92px_minmax(0,1fr)_auto] grid-cols-[62px_minmax(0,1fr)_auto] content-center items-center desk:gap-x-3 gap-x-2.5 py-0.5"
+      className="group desk:grid-cols-[92px_minmax(0,1fr)_auto] desk:gap-x-3 absolute inset-x-0 grid min-h-12 -translate-y-1/2 grid-cols-[62px_minmax(0,1fr)_auto] content-center items-center gap-x-2.5 py-0.5"
       data-part="rail-item"
       params={{ id: leistung.id }}
       search={missing ? { eintragen: true } : {}}
@@ -48,7 +48,7 @@ const RailItem = ({ leistung }: { readonly leistung: UpcomingLeistung }) => {
     >
       <svg
         aria-hidden="true"
-        className="row-span-2 desk:ml-8 ml-4 justify-self-start overflow-visible group-hover:[--disc-stroke-width:2.5]"
+        className="desk:ml-8 row-span-2 ml-4 justify-self-start overflow-visible group-hover:[--disc-stroke-width:2.5]"
         data-look={missing ? 'missing' : 'pending'}
         height={48}
         viewBox="-28 -24 56 48"
@@ -70,7 +70,7 @@ const RailItem = ({ leistung }: { readonly leistung: UpcomingLeistung }) => {
           )}
         />
       </svg>
-      <span className="col-span-2 desk:col-span-1 desk:text-base text-ui leading-[1.3]">
+      <span className="desk:col-span-1 desk:text-base text-ui col-span-2 leading-[1.3]">
         {/* The link is named by what it prints. Only where it leads is not printed. */}
         {missing ? <span className="sr-only">Note eintragen: </span> : null}
         <b className="font-bold decoration-[1.5px] underline-offset-[3px] group-hover:underline">
@@ -79,16 +79,16 @@ const RailItem = ({ leistung }: { readonly leistung: UpcomingLeistung }) => {
         {leistungsartLabel[leistung.kind]}
         {leistung.notiz === null || missing ? null : ` · ${leistung.notiz}`}
       </span>
-      <span className="col-start-2 text-ink-soft text-sm">
+      <span className="text-ink-soft col-start-2 text-sm">
         {whenText(leistung)}
       </span>
       {missing ? (
-        <span className="col-span-2 desk:col-span-1 col-start-2 desk:col-start-3 desk:row-span-2 desk:row-start-1 desk:mt-0 mt-1 desk:block flex flex-wrap items-center gap-x-2.5 desk:text-right text-ink-soft text-sm min-[20rem]:whitespace-nowrap">
+        <span className="desk:col-span-1 desk:col-start-3 desk:row-span-2 desk:row-start-1 desk:mt-0 desk:block desk:text-right text-ink-soft col-span-2 col-start-2 mt-1 flex flex-wrap items-center gap-x-2.5 text-sm min-[20rem]:whitespace-nowrap">
           <Flag>Note fehlt noch</Flag>
           <span className="desk:mt-0.5 desk:block">{sinceText(leistung)}</span>
         </span>
       ) : (
-        <b className="col-start-2 desk:row-span-2 desk:row-start-1 font-bold desk:text-lg text-ui min-[20rem]:col-start-3 min-[20rem]:whitespace-nowrap min-[20rem]:text-right">
+        <b className="desk:row-span-2 desk:row-start-1 desk:text-lg text-ui col-start-2 font-bold min-[20rem]:col-start-3 min-[20rem]:text-right min-[20rem]:whitespace-nowrap">
           {relativeDayText(leistung.tageBis)}
         </b>
       )}
@@ -105,12 +105,12 @@ const RailAxis = ({ layout }: { readonly layout: RailLayout }) => (
     width={layout.axis + axisText.room}
   >
     <path
-      className="stroke-[1.5] stroke-ink"
+      className="stroke-ink stroke-[1.5]"
       d={`M${layout.axis} ${layout.axisFrom}V${layout.height}`}
     />
     <path className="stroke-ink opacity-55" d={layout.ticks} />
     <path
-      className="stroke-2 stroke-ink"
+      className="stroke-ink stroke-2"
       d={`M${layout.axis - axisText.markHalf} ${layout.zero}h${axisText.markHalf * 2}`}
     />
     <text
@@ -254,7 +254,7 @@ export const AnstehendRail = ({
         </div>
       ) : null}
       {upcoming !== undefined && isEmpty(upcoming) ? (
-        <p className="max-w-[60ch] text-ink-soft">
+        <p className="text-ink-soft max-w-[60ch]">
           Nichts angekündigt. Eine Klausur, einen Test oder eine GFS trägst du
           unter{' '}
           <Link className={`${linkClass} text-ink`} to="/noten">

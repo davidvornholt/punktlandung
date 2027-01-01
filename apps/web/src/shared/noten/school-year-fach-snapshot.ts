@@ -25,32 +25,28 @@ export type SchoolYearFach = {
 // Auswertung stromabwärts mit getypten Gewichten rechnet und total bleibt.
 const fromFach = (fach: typeof fachTable.$inferSelect, schoolYear: string) =>
   decodeGewichtung(fach.weighting, fach.id).pipe(
-    Effect.map(
-      (gewichtung): SchoolYearFach => ({
-        id: fach.id,
-        schoolYear,
-        name: fach.name,
-        shortName: fach.shortName,
-        gewichtung,
-        sortOrder: fach.sortOrder,
-        archived: fach.archived,
-      }),
-    ),
+    Effect.map((gewichtung): SchoolYearFach => ({
+      id: fach.id,
+      schoolYear,
+      name: fach.name,
+      shortName: fach.shortName,
+      gewichtung,
+      sortOrder: fach.sortOrder,
+      archived: fach.archived,
+    })),
   );
 
 const fromSchoolYear = (fach: typeof schoolYearFachTable.$inferSelect) =>
   decodeGewichtung(fach.weighting, fach.subjectId).pipe(
-    Effect.map(
-      (gewichtung): SchoolYearFach => ({
-        id: fach.subjectId,
-        schoolYear: fach.schoolYear,
-        name: fach.name,
-        shortName: fach.shortName,
-        gewichtung,
-        sortOrder: fach.sortOrder,
-        archived: fach.archived,
-      }),
-    ),
+    Effect.map((gewichtung): SchoolYearFach => ({
+      id: fach.subjectId,
+      schoolYear: fach.schoolYear,
+      name: fach.name,
+      shortName: fach.shortName,
+      gewichtung,
+      sortOrder: fach.sortOrder,
+      archived: fach.archived,
+    })),
   );
 
 const toSchoolYearRow = (fach: SchoolYearFach) => ({

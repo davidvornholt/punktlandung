@@ -161,7 +161,7 @@ const FaecherPageState = ({
   return (
     <QueryClientProvider client={queryClient}>
       {/* The room the app's shell gives a page. */}
-      <main className="mx-auto w-full max-w-[78rem] desk:px-6 px-4 pb-10">
+      <main className="desk:px-6 mx-auto w-full max-w-[78rem] px-4 pb-10">
         <FaecherPage
           noHalbjahrAction={
             <a className={primaryButtonClass} href="#einstellungen">

@@ -52,7 +52,7 @@ const Piece = ({
   }, [part.share]);
   return (
     <span
-      className="relative flex min-w-1.5 basis-0 items-center justify-center border-[1.25px] border-ink bg-line-soft text-sm transition-colors duration-100 ease-standard data-mine:data-open:border-[1.75px] data-hover:data-open:bg-line-soft data-mine:data-open:bg-sheet data-mine:data-open:text-ink data-open:border-dashed data-hover:bg-line data-mine:bg-ink data-open:bg-transparent data-mine:text-paper"
+      className="border-ink bg-line-soft ease-standard data-hover:data-open:bg-line-soft data-mine:data-open:bg-sheet data-mine:data-open:text-ink data-hover:bg-line data-mine:bg-ink data-mine:text-paper relative flex min-w-1.5 basis-0 items-center justify-center border-[1.25px] text-sm transition-colors duration-100 data-open:border-dashed data-open:bg-transparent data-mine:data-open:border-[1.75px]"
       data-hover={flag(highlighted && !part.mine)}
       data-mine={flag(part.mine)}
       data-open={flag(part.open)}
@@ -72,7 +72,7 @@ const Piece = ({
        */}
       {label === null ? null : (
         <span
-          className="absolute top-full whitespace-nowrap border-ink pt-1.5 font-bold text-ink text-xs data-[side=right]:-right-[1.25px] data-[side=left]:-left-[1.25px] data-[side=right]:border-r-[1.25px] data-[side=left]:border-l-[1.25px] data-[side=right]:pr-1.5 data-[side=left]:pl-1.5"
+          className="border-ink text-ink absolute top-full pt-1.5 text-xs font-bold whitespace-nowrap data-[side=left]:-left-[1.25px] data-[side=left]:border-l-[1.25px] data-[side=left]:pl-1.5 data-[side=right]:-right-[1.25px] data-[side=right]:border-r-[1.25px] data-[side=right]:pr-1.5"
           data-share-label=""
           data-side={label.side}
         >
@@ -113,7 +113,7 @@ export const LeistungShare = ({
   const sides = labelSides(parts);
   return (
     <section aria-labelledby={headingId} className="mt-[1.875rem]">
-      <h2 className="mb-2.5 font-bold text-lg" id={headingId}>
+      <h2 className="mb-2.5 text-lg font-bold" id={headingId}>
         {heading}
       </h2>
       {/* The sentence below says what the bar shows. Under the bar is the room for the name of the one piece. */}
@@ -133,7 +133,7 @@ export const LeistungShare = ({
         ))}
       </div>
       <p className="text-[0.90625rem] leading-normal">{sentence}</p>
-      <p className="mt-2.5 text-ink-soft text-sm leading-normal">
+      <p className="text-ink-soft mt-2.5 text-sm leading-normal">
         <b className="text-ink">So zählt {fachName}:</b>{' '}
         {gewichtungsSaetze(gewichtung).join(', ')}.
       </p>

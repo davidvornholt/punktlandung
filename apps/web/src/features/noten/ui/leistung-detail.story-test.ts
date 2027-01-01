@@ -1,8 +1,6 @@
-import type * as playwright from '@playwright/test';
+import type { Locator } from '@playwright/test';
 import { expect, test as it } from '@playwright/test';
 import type { Ausstehend, Benotet } from './leistung-detail.story.tsx';
-
-type Locator = playwright.Locator;
 
 const story = (name: string) => `features/noten/ui/leistung-detail/${name}`;
 

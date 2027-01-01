@@ -1,9 +1,9 @@
 import { useId, useMemo, useRef } from 'react';
 import type { Notensystem } from '../../noten/notenwert.ts';
 import type { RulerCandidate } from './candidate.ts';
-import { Disc, Discs, type DiscWrap, WarnStripes } from './disc.tsx';
 import { flag } from './disc-look.ts';
 import { useDiscMotion } from './disc-motion.ts';
+import { Disc, Discs, type DiscWrap, WarnStripes } from './disc.tsx';
 import { useFulcrum } from './fulcrum.ts';
 import type { RulerModel, RulerVariant } from './geometry.ts';
 import { figureLabels } from './labels.ts';

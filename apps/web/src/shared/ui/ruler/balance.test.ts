@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import {
-  type BalanceState,
   balanceConfigs,
+  type BalanceState,
   isResting,
   stepBalance,
 } from './balance.ts';

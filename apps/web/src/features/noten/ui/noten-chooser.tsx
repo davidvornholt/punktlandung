@@ -58,12 +58,12 @@ export const NotenChooser = ({
   return (
     <section
       aria-labelledby={titleId}
-      className={`${sheetClass} mb-[1.875rem] animate-eases-in desk:px-5 px-3.5 desk:pt-4 pt-3.5 desk:pb-5 pb-4`}
+      className={`${sheetClass} animate-eases-in desk:px-5 desk:pt-4 desk:pb-5 mb-[1.875rem] px-3.5 pt-3.5 pb-4`}
       data-chooser=""
       data-note-entry=""
     >
       <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 className="font-bold text-lg" id={titleId}>
+        <h2 className="text-lg font-bold" id={titleId}>
           {moving === null
             ? 'Neue Note: in welchem Fach?'
             : `${leistungsartLabel[moving.kind]} verschieben: in welches Fach?`}
@@ -76,7 +76,7 @@ export const NotenChooser = ({
           Abbrechen
         </button>
       </div>
-      <ul className="grid desk:grid-cols-4 grid-cols-2 gap-2">
+      <ul className="desk:grid-cols-4 grid grid-cols-2 gap-2">
         {groups.map((group) => {
           const { average } = fachRuler({
             gewichtung: group.gewichtung,
@@ -88,12 +88,12 @@ export const NotenChooser = ({
             <li key={group.id}>
               <button
                 // Every Fach of a row is as high as the one whose Schnitt needs a second line.
-                className="group flex size-full min-h-[3.75rem] flex-col justify-center border-[1.5px] border-ink bg-paper px-3.5 py-2 text-left font-bold transition-colors duration-100 ease-standard hover:bg-ink hover:text-paper"
+                className="group border-ink bg-paper ease-standard hover:bg-ink hover:text-paper flex size-full min-h-[3.75rem] flex-col justify-center border-[1.5px] px-3.5 py-2 text-left font-bold transition-colors duration-100"
                 onClick={() => onPick(group.id)}
                 type="button"
               >
                 {group.name}
-                <span className="font-normal text-[0.84375rem] text-ink-soft group-hover:text-paper">
+                <span className="text-ink-soft group-hover:text-paper text-[0.84375rem] font-normal">
                   {secondLine({
                     average,
                     here: moving?.fachId === group.id,

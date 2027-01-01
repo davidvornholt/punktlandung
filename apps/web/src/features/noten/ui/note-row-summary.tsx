@@ -53,7 +53,7 @@ const RowValue = ({
   if (leistung.status === 'graded') {
     const [figure, unit] = formatNote(leistung.wert, system).split(' ');
     return (
-      <span className="whitespace-nowrap text-[0.90625rem] max-[20rem]:col-start-3 max-[20rem]:row-start-1">
+      <span className="text-[0.90625rem] whitespace-nowrap max-[20rem]:col-start-3 max-[20rem]:row-start-1">
         <b className="text-[1.375rem] leading-none" data-row-value="">
           {figure}
         </b>
@@ -67,7 +67,7 @@ const RowValue = ({
     </span>
   ) : (
     // On a phone the dashed disc and the days left say it already.
-    <span className="desk:inline hidden text-[0.90625rem] text-ink-soft">
+    <span className="desk:inline text-ink-soft hidden text-[0.90625rem]">
       ausstehend
     </span>
   );
@@ -106,17 +106,17 @@ export const RowSummary = ({
       state={standing.state}
     />
     <span className="min-w-0 max-[20rem]:col-span-full max-[20rem]:row-start-2">
-      <span className="wrap-break-word block hyphens-auto leading-[1.3]">
+      <span className="block leading-[1.3] wrap-break-word hyphens-auto">
         <b className="decoration-[1.5px] underline-offset-[3px] group-hover:underline">
           {leistungsartLabel[leistung.kind]}
         </b>
         {leistung.notiz === null ? null : ` · ${leistung.notiz}`}
       </span>
-      <span className="block text-[0.8125rem] text-ink-soft">
+      <span className="text-ink-soft block text-[0.8125rem]">
         <DotLine parts={whenParts(leistung, standing, today)} />
       </span>
       {standing.state === 'missing' ? (
-        <span className="mt-1 block desk:hidden text-sm">
+        <span className="desk:hidden mt-1 block text-sm">
           <Flag>Note fehlt noch</Flag>
         </span>
       ) : null}

@@ -7,6 +7,7 @@ import {
 import { useState } from 'react';
 
 import type { Zeugnis } from '../services/zeugnis-service.ts';
+import { ZeugnisSheet } from './zeugnis-sheet.tsx';
 import {
   ohneFaecher,
   ohneNoten,
@@ -17,7 +18,6 @@ import {
   today,
   zwoelfAufEinerNote,
 } from './zeugnis.story-fixtures.ts';
-import { ZeugnisSheet } from './zeugnis-sheet.tsx';
 
 /**
  * Das Zeugnis eines Halbjahrs mit erfundenen Daten. Die Fächer und die

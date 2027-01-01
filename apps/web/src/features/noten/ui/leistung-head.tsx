@@ -7,8 +7,8 @@ import { formatNote } from '#/shared/noten/zeugnisnote.ts';
 import { Flag } from '#/shared/ui/flag.tsx';
 import { iconStroke } from '#/shared/ui/icon.ts';
 import type {
-  LeistungDetail as Detail,
   Leistung,
+  LeistungDetail as Detail,
 } from '../services/noten-service.ts';
 import { leistungState } from './fach-ruler.ts';
 import { leadOf, titleOf } from './leistung-model.ts';
@@ -71,7 +71,7 @@ const Status = ({
     return (
       <p className="flex-none" data-leistung-status="graded">
         <span className="sr-only">Note: </span>
-        <span className="font-bold desk:text-5xl text-[3.75rem] leading-[0.82] tracking-[-0.03em]">
+        <span className="desk:text-5xl text-[3.75rem] leading-[0.82] font-bold tracking-[-0.03em]">
           {figure}
           {unit === undefined ? null : (
             <span className="ml-0.5 text-[1.75rem] tracking-normal">
@@ -85,14 +85,14 @@ const Status = ({
   }
   return leistungState(leistung, today) === 'missing' ? (
     <p
-      className="flex-none desk:text-2xl text-xl"
+      className="desk:text-2xl flex-none text-xl"
       data-leistung-status="missing"
     >
       <Flag>Note fehlt noch</Flag>
     </p>
   ) : (
     <p
-      className="flex-none desk:text-2xl text-ink-soft text-xl"
+      className="desk:text-2xl text-ink-soft flex-none text-xl"
       data-leistung-status="pending"
     >
       ausstehend
@@ -121,10 +121,10 @@ export const LeistungHead = ({
   return (
     <>
       <Back detail={detail} />
-      <header className="flex desk:flex-row flex-col desk:items-end desk:justify-between desk:gap-6 gap-4 border-line border-b pt-1.5 desk:pb-[1.375rem] pb-[1.125rem]">
+      <header className="desk:flex-row desk:items-end desk:justify-between desk:gap-6 border-line desk:pb-[1.375rem] flex flex-col gap-4 border-b pt-1.5 pb-[1.125rem]">
         <div className="min-w-0">
           <h1
-            className="wrap-break-word font-bold text-3xl tracking-[-0.015em] focus-visible:outline-none"
+            className="text-3xl font-bold tracking-[-0.015em] wrap-break-word focus-visible:outline-none"
             ref={headingRef}
             tabIndex={-1}
           >
@@ -134,7 +134,7 @@ export const LeistungHead = ({
             )}
           </h1>
           {detail === null ? null : (
-            <p className="mt-2 desk:text-ui text-ink-soft text-sm">
+            <p className="desk:text-ui text-ink-soft mt-2 text-sm">
               <DotLine
                 parts={leadOf({
                   halbjahrLabel: detail.halbjahr.label,

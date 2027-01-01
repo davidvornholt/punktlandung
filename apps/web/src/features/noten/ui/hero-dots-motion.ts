@@ -7,8 +7,8 @@ import {
   readLooks,
 } from './hero-dots-canvas.ts';
 import {
-  type Arrival,
   alphaOf,
+  type Arrival,
   type DotWay,
   fadedTo,
   nextWay,

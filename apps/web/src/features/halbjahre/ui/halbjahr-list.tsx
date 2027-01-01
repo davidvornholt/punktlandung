@@ -10,8 +10,8 @@ import {
   errorBoxClass,
   hintClass,
 } from '#/shared/ui/form-classes.ts';
-import { iconButtonClass, iconSize, iconStroke } from '#/shared/ui/icon.ts';
 import { IconButton } from '#/shared/ui/icon-button.tsx';
+import { iconButtonClass, iconSize, iconStroke } from '#/shared/ui/icon.ts';
 import type { ListMutation } from '#/shared/ui/list-mutation.ts';
 import { listMutationState } from '#/shared/ui/list-mutation.ts';
 import { flag } from '#/shared/ui/ruler/disc-look.ts';
@@ -150,13 +150,13 @@ const RowActions = ({
       className={
         confirming
           ? 'contents'
-          : 'col-start-3 desk:col-start-6 row-start-1 flex items-center justify-end gap-0.5'
+          : 'desk:col-start-6 col-start-3 row-start-1 flex items-center justify-end gap-0.5'
       }
     >
       <IconButton
         className={
           confirming
-            ? 'col-start-3 desk:col-start-6 row-start-1 mr-[2.625rem] justify-self-end'
+            ? 'desk:col-start-6 col-start-3 row-start-1 mr-[2.625rem] justify-self-end'
             : ''
         }
         data-halbjahr-edit-trigger={true}
@@ -171,7 +171,7 @@ const RowActions = ({
         <div
           className={
             confirming
-              ? 'col-start-2 desk:col-start-4 col-end-4 desk:col-end-7 desk:row-start-2 row-start-5 desk:mt-0 mt-2 desk:mb-1 flex flex-wrap items-center desk:justify-end gap-1'
+              ? 'desk:col-start-4 desk:col-end-7 desk:row-start-2 desk:mt-0 desk:mb-1 desk:justify-end col-start-2 col-end-4 row-start-5 mt-2 flex flex-wrap items-center gap-1'
               : 'contents'
           }
         >
@@ -224,7 +224,7 @@ export const HalbjahrRow = (props: RowProps) => {
   const holds = halbjahrNotenText(halbjahr);
   return (
     <li
-      className={`grid desk:min-h-16 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 border-line-soft border-b px-1 py-2.5 transition-colors duration-150 ease-standard data-hover:bg-sheet ${columnsClass}`}
+      className={`desk:min-h-16 border-line-soft ease-standard data-hover:bg-sheet grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 border-b px-1 py-2.5 transition-colors duration-150 ${columnsClass}`}
       data-halbjahr-row={true}
       data-hover={flag(highlighted)}
       onPointerEnter={() => props.onHighlight(halbjahr.id)}
@@ -232,10 +232,10 @@ export const HalbjahrRow = (props: RowProps) => {
     >
       <HalbjahrSwatch look={look} />
       <div className="desk:block flex min-w-0 items-baseline gap-x-2 max-[20rem]:flex-wrap">
-        <h3 className="font-bold text-lg">{formatHalbjahrLabel(halbjahr)}</h3>
+        <h3 className="text-lg font-bold">{formatHalbjahrLabel(halbjahr)}</h3>
         <p className="text-ink-soft text-xs">{halbjahr.schoolYear}</p>
       </div>
-      <div className="col-span-2 desk:col-span-1 col-start-2 desk:col-start-3 desk:row-start-1 row-start-2">
+      <div className="desk:col-span-1 desk:col-start-3 desk:row-start-1 col-span-2 col-start-2 row-start-2">
         <p>
           {formatIsoDate(halbjahr.startsOn)} bis{' '}
           {formatIsoDate(halbjahr.endsOn)}
@@ -244,7 +244,7 @@ export const HalbjahrRow = (props: RowProps) => {
           <p className="text-ink-soft text-sm">{remark}</p>
         )}
       </div>
-      <div className="col-span-2 col-start-2 row-start-3 flex desk:contents flex-wrap gap-x-1.5 text-ink-soft text-sm">
+      <div className="desk:contents text-ink-soft col-span-2 col-start-2 row-start-3 flex flex-wrap gap-x-1.5 text-sm">
         <p className="desk:col-start-4 desk:row-start-1 desk:text-base desk:text-ink">
           {notensystemText(halbjahr.system)}
         </p>
@@ -267,7 +267,7 @@ export const HalbjahrRow = (props: RowProps) => {
       <RowActions {...props} />
       {decision._tag === 'confirmation' ? (
         <p
-          className="col-start-2 col-end-4 desk:row-start-2 row-start-4 desk:mt-0 mt-2 desk:mb-1 animate-eases-in text-sm"
+          className="desk:row-start-2 desk:mt-0 desk:mb-1 animate-eases-in col-start-2 col-end-4 row-start-4 mt-2 text-sm"
           id={confirmationId(halbjahr)}
         >
           {halbjahrDeletionConfirmationText(
@@ -278,7 +278,7 @@ export const HalbjahrRow = (props: RowProps) => {
       ) : null}
       {deletionError === null ? null : (
         <p
-          className={`${errorBoxClass} col-span-full desk:row-start-3 row-start-6 my-2 text-sm`}
+          className={`${errorBoxClass} desk:row-start-3 col-span-full row-start-6 my-2 text-sm`}
           role="alert"
         >
           {actionErrorText(
@@ -310,7 +310,7 @@ const HalbjahrRowWithConfirmation = (
 const ColumnHeads = () => (
   <div
     aria-hidden={true}
-    className={`desk:grid hidden items-end border-ink border-b-[1.5px] pb-2 text-ink-soft text-sm ${columnsClass}`}
+    className={`desk:grid border-ink text-ink-soft hidden items-end border-b-[1.5px] pb-2 text-sm ${columnsClass}`}
   >
     <span className="col-span-2">Halbjahr</span>
     <span>Zeitraum</span>
@@ -346,7 +346,7 @@ export const HalbjahrList = ({
 }) => (
   <>
     <ColumnHeads />
-    <ul className="border-ink border-t-[1.5px] desk:border-t-0">
+    <ul className="border-ink desk:border-t-0 border-t-[1.5px]">
       {halbjahre.map((halbjahr) => {
         const rowState = listMutationState(deletion, halbjahr.id);
         return (

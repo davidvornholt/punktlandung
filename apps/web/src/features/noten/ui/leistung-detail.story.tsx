@@ -22,8 +22,8 @@ import type { Notensystem } from '#/shared/noten/notenwert.ts';
 import { leistungKeyPrefix } from '#/shared/query/query-keys.ts';
 import { parseLeistungSearch } from '#/shared/ui/page-search.ts';
 import type {
-  LeistungDetail as Detail,
   Leistung,
+  LeistungDetail as Detail,
 } from '../services/noten-service.ts';
 import { LeistungDetail } from './leistung-detail.tsx';
 import type { LeistungOperations } from './leistung-operations.ts';
@@ -73,12 +73,7 @@ const inEnglisch = {
 } as const;
 
 type Scenario =
-  | 'ausstehend'
-  | 'benotet'
-  | 'fehlt'
-  | 'allein'
-  | 'ohneAnteil'
-  | 'sechser';
+  'ausstehend' | 'benotet' | 'fehlt' | 'allein' | 'ohneAnteil' | 'sechser';
 
 /** The Leistung the page is about. */
 const own: Readonly<Record<Scenario, Leistung>> = {
@@ -351,7 +346,7 @@ const createStoryRouter = (server: Server, behaviour: ServerBehaviour) => {
     component: () => (
       <QueryClientProvider client={queryClient}>
         <main className="mx-auto max-w-[72rem] px-4 pb-10">
-          <p className="flex gap-4 text-ink-soft text-xs">
+          <p className="text-ink-soft flex gap-4 text-xs">
             <RefreshStub />
             <Address />
           </p>

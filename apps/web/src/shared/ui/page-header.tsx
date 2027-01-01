@@ -20,17 +20,17 @@ export const PageHeader = ({
   readonly lead?: ReactNode;
   readonly title: string;
 }) => (
-  <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3.5 desk:pt-[2.125rem] pt-[1.375rem] desk:pb-[1.625rem] pb-[1.125rem]">
+  <header className="desk:pt-[2.125rem] desk:pb-[1.625rem] flex flex-wrap items-end justify-between gap-x-6 gap-y-3.5 pt-[1.375rem] pb-[1.125rem]">
     <div className="min-w-0">
       <h1
-        className="font-bold text-3xl tracking-[-0.015em] focus-visible:outline-none"
+        className="text-3xl font-bold tracking-[-0.015em] focus-visible:outline-none"
         ref={headingRef}
         tabIndex={headingRef === undefined ? undefined : -1}
       >
         {title}
       </h1>
       {lead === undefined ? null : (
-        <p className="mt-2 desk:text-ui text-ink-soft text-sm">{lead}</p>
+        <p className="desk:text-ui text-ink-soft mt-2 text-sm">{lead}</p>
       )}
     </div>
     {children}
@@ -46,7 +46,7 @@ export const SectionHeader = ({
   readonly title: string;
 }) => (
   <div className="mb-3.5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
-    <h2 className="font-bold text-xl">{title}</h2>
+    <h2 className="text-xl font-bold">{title}</h2>
     {children === undefined ? null : (
       <p className="text-ink-soft text-sm">{children}</p>
     )}

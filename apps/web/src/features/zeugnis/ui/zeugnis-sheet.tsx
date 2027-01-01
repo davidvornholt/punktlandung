@@ -9,8 +9,8 @@ import { Ruler } from '#/shared/ui/ruler/ruler.tsx';
 import type { Zeugnis } from '../services/zeugnis-service.ts';
 import { Jahresvorschau } from './jahresvorschau.tsx';
 import { figureLabel, zeugnisRuler } from './zeugnis-model.ts';
-import { ZeugnisTable } from './zeugnis-table.tsx';
 import { legendClass } from './zeugnis-table-classes.ts';
+import { ZeugnisTable } from './zeugnis-table.tsx';
 import { legendTexts, magnifierText } from './zeugnis-text.ts';
 
 /** The figure and the table of a Halbjahr in which at least one Fach has a Note. */
@@ -24,6 +24,7 @@ const Halbjahresnoten = ({
   const [highlightId, setHighlightId] = useState<string | null>(null);
   const model = useMemo(() => zeugnisRuler(zeugnis), [zeugnis]);
   const linkDisc = useMemo<DiscWrap>(
+    // eslint-disable-next-line react/no-unstable-nested-components -- The ruler calls this function; it is not a component.
     () => (point, body) => (
       <Link
         aria-label={point.label}
@@ -38,7 +39,7 @@ const Halbjahresnoten = ({
   return (
     <>
       {/* On a phone the bar runs from one edge of the screen to the other. */}
-      <figure className="-mx-4 desk:mx-0">
+      <figure className="desk:mx-0 -mx-4">
         <Ruler
           highlightId={highlightId}
           label={figureLabel(zeugnis)}
@@ -50,8 +51,8 @@ const Halbjahresnoten = ({
           wrapDisc={linkDisc}
         />
       </figure>
-      <div className="@container desk:mt-9 mt-6">
-        <div className="grid @[60rem]:grid-cols-[minmax(0,1fr)_16.875rem] grid-cols-1 items-start gap-x-18 gap-y-2">
+      <div className="desk:mt-9 @container mt-6">
+        <div className="grid grid-cols-1 items-start gap-x-18 gap-y-2 @[60rem]:grid-cols-[minmax(0,1fr)_16.875rem]">
           <ZeugnisTable
             highlightId={highlightId}
             onHighlight={setHighlightId}

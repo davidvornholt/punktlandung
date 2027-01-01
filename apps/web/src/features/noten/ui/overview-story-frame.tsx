@@ -26,7 +26,7 @@ export const OverviewStoryFrame = ({
       routeTree: createRootRoute({
         component: () => (
           <QueryClientProvider client={queryClient}>
-            <main className="mx-auto w-full max-w-[78rem] desk:px-6 px-4 pb-10">
+            <main className="desk:px-6 mx-auto w-full max-w-[78rem] px-4 pb-10">
               {children}
             </main>
           </QueryClientProvider>

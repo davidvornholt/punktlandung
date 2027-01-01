@@ -4,10 +4,10 @@ import { tenths } from '#/shared/ui/ruler/geometry.ts';
 import { punkteScale } from '#/shared/ui/ruler/scale.ts';
 import { calculateTrend } from '../services/trend-calculation.ts';
 import {
-  type HeroDot,
-  type HeroNote,
   heroDayLayout,
+  type HeroDot,
   heroLayout,
+  type HeroNote,
   heroNotesAfter,
 } from './hero-layout.ts';
 

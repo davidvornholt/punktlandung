@@ -1,8 +1,8 @@
 import { useRef } from 'react';
 import { standardgewichtung } from '#/shared/noten/fach-gewichtung.ts';
 import type { Leistung } from '../services/noten-service.ts';
-import { OverviewFaecher } from './overview-faecher.tsx';
 import type { OverviewFach } from './overview-faecher-model.ts';
+import { OverviewFaecher } from './overview-faecher.tsx';
 import { OverviewStoryFrame } from './overview-story-frame.tsx';
 
 const today = '2026-11-26';

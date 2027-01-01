@@ -40,7 +40,7 @@ describe('leistungQueryOptions', () => {
   const load = (operations: { readonly load: () => Promise<LeistungDetail> }) =>
     new QueryClient({
       defaultOptions: { queries: { retry: false } },
-    }).fetchQuery(leistungQueryOptions(operations, 'a'));
+    }).query(leistungQueryOptions(operations, 'a'));
 
   it('gibt die Leistung mit ihrem Halbjahr zurück', async () => {
     const detail = { halbjahr, leistung: leistung('a', 11) };

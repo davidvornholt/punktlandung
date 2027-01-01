@@ -1,4 +1,4 @@
-import type * as playwright from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect, test as it } from '@playwright/test';
 import {
   doubleTextSize,
@@ -6,9 +6,6 @@ import {
   setTextSize,
 } from '#/shared/ui/text-size.story-fixtures.ts';
 import { entryForm } from './noten-list.story-locators.ts';
-
-type Locator = playwright.Locator;
-type Page = playwright.Page;
 
 /** The smallest phone, and a taller one on which the buttons could be pinned. */
 const phones = [

@@ -2,8 +2,8 @@ import { Link } from '@tanstack/react-router';
 
 import { EmptyState } from '#/shared/ui/empty-state.tsx';
 import { primaryButtonClass } from '#/shared/ui/form-classes.ts';
-import { NotenList } from './noten-list.tsx';
 import type { NotenListProps } from './noten-list-state.ts';
+import { NotenList } from './noten-list.tsx';
 
 /**
  * Der Notenteil eines Halbjahrs. Steht ohne eigenen Zustand da, damit sich

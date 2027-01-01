@@ -7,10 +7,10 @@ import {
   type Notensystem,
 } from '#/shared/noten/notenwert.ts';
 import { formatNote } from '#/shared/noten/zeugnisnote.ts';
-import type { DiscWrap } from '#/shared/ui/ruler/disc.tsx';
 import { flag } from '#/shared/ui/ruler/disc-look.ts';
-import { Ruler, type RulerProps } from '#/shared/ui/ruler/ruler.tsx';
+import type { DiscWrap } from '#/shared/ui/ruler/disc.tsx';
 import type { RulerPicker } from '#/shared/ui/ruler/ruler-picker.tsx';
+import { Ruler, type RulerProps } from '#/shared/ui/ruler/ruler.tsx';
 import { scaleFor } from '#/shared/ui/ruler/scale.ts';
 import type { NotenFields } from '../schemas/note-schema.ts';
 import type { Leistung } from '../services/noten-service.ts';

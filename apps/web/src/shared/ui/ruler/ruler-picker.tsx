@@ -53,7 +53,7 @@ export const PickerOverlay = ({
       x={geometry.x0}
       y={-geometry.beamY}
     >
-      {/* biome-ignore lint/a11y/noNoninteractiveElementInteractions: The fieldset only keeps a press from taking focus off the radio button that press has just chosen. The radio buttons inside it are what the keyboard and screen readers use. */}
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- The fieldset only keeps a press from taking focus off the radio button that press has just chosen. The radio buttons inside it are what the keyboard and screen readers use. */}
       <fieldset
         className="flex size-full cursor-pointer touch-pan-y select-none"
         onMouseDown={(event) => event.preventDefault()}
@@ -62,7 +62,7 @@ export const PickerOverlay = ({
         <legend className="sr-only">{picker.legend}</legend>
         {scale.steps.map((step) => (
           <label
-            className={`relative min-w-0 flex-1 after:absolute after:inset-x-0 after:bottom-0 has-focus-visible:after:outline-[2.5px] has-focus-visible:after:outline-ruler-ink has-focus-visible:after:-outline-offset-3 ${focusHeight}`}
+            className={`has-focus-visible:after:outline-ruler-ink relative min-w-0 flex-1 after:absolute after:inset-x-0 after:bottom-0 has-focus-visible:after:outline-[2.5px] has-focus-visible:after:-outline-offset-3 ${focusHeight}`}
             key={step}
           >
             <input

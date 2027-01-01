@@ -33,31 +33,31 @@ export const NoteEntryReadout = ({
   const labelId = useId();
   return (
     <div
-      className="@container mt-1 max-w-[35.5rem] animate-eases-in border-line border-t pt-2.5"
+      className="animate-eases-in border-line @container mt-1 max-w-[35.5rem] border-t pt-2.5"
       data-note-entry=""
     >
       {/* Two columns need 17.5rem: the figure's, the gap, and 9rem for "11,25 Notenpunkten.", which does not break. With less, as at a large text size, everything stacks. */}
-      <div className="grid @min-[17.5rem]:desk:grid-cols-[9.375rem_minmax(0,1fr)] @min-[17.5rem]:grid-cols-[7.75rem_minmax(0,1fr)] grid-cols-[minmax(0,1fr)] items-center desk:gap-x-5 gap-x-3">
+      <div className="@min-[17.5rem]:desk:grid-cols-[9.375rem_minmax(0,1fr)] desk:gap-x-5 grid grid-cols-[minmax(0,1fr)] items-center gap-x-3 @min-[17.5rem]:grid-cols-[7.75rem_minmax(0,1fr)]">
         <span
-          className="col-span-full mb-0.5 text-ink-soft text-sm"
+          className="text-ink-soft col-span-full mb-0.5 text-sm"
           id={labelId}
         >
           {words.label}
         </span>
         <output
           aria-labelledby={labelId}
-          className="whitespace-nowrap font-bold desk:text-4xl text-[2.5rem] leading-[1.1] tracking-[-0.02em]"
+          className="desk:text-4xl text-[2.5rem] leading-[1.1] font-bold tracking-[-0.02em] whitespace-nowrap"
           form={formId}
         >
           {valueText ?? (
-            <span className="font-normal text-2xl text-ink-soft tracking-normal">
+            <span className="text-ink-soft text-2xl font-normal tracking-normal">
               noch offen
             </span>
           )}
         </output>
         <p className={`${hintClass} wrap-break-word`}>{hint}</p>
         {/* On a phone one step of the bar is narrower than a finger, so the disc can also be moved step by step. */}
-        <div className="mt-2 inline-flex desk:hidden justify-self-start border-[1.5px] border-ink bg-paper">
+        <div className="desk:hidden border-ink bg-paper mt-2 inline-flex justify-self-start border-[1.5px]">
           <button
             aria-label={words.stepLeft}
             className={stepClass}
@@ -85,7 +85,7 @@ export const NoteEntryReadout = ({
         </div>
         {onClear === null ? null : (
           <button
-            className={`${buttonClass('plain', 'compact')} @min-[17.5rem]:col-start-2 mt-1 -ml-2 justify-self-start`}
+            className={`${buttonClass('plain', 'compact')} mt-1 -ml-2 justify-self-start @min-[17.5rem]:col-start-2`}
             onClick={onClear}
             type="button"
           >

@@ -71,7 +71,7 @@ const ScaleFigure = ({
           </svg>
         )}
       </div>
-      <figcaption className="mt-2 text-ink-soft text-sm">{caption}</figcaption>
+      <figcaption className="text-ink-soft mt-2 text-sm">{caption}</figcaption>
     </figure>
   );
 };
@@ -100,17 +100,17 @@ const ConversionTable = () => (
     <tbody>
       {conversionTable.map((row) => (
         <tr
-          className="border-line-soft border-t first:border-ink first:border-t-[1.5px]"
+          className="border-line-soft first:border-ink border-t first:border-t-[1.5px]"
           key={row.noteLabel}
         >
           <th
-            className={`${cellClass} text-left ${row.tendenz ? 'font-bold' : 'font-normal text-ink-soft'}`}
+            className={`${cellClass} text-left ${row.tendenz ? 'font-bold' : 'text-ink-soft font-normal'}`}
             scope="row"
           >
             {row.noteLabel} ({row.tendenzLabel})
           </th>
           <td
-            className={`${cellClass} whitespace-nowrap text-right ${row.tendenz ? 'font-bold' : 'text-ink-soft'}`}
+            className={`${cellClass} text-right whitespace-nowrap ${row.tendenz ? 'font-bold' : 'text-ink-soft'}`}
           >
             {row.tendenz ? null : <span aria-hidden={true}>≈ </span>}
             {row.notenpunkteLabel}
@@ -158,17 +158,17 @@ export const ConversionReference = () => (
       Tendenzen.
     </p>
     <details className="group mt-3">
-      <summary className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 pr-1.5 text-ink-soft text-sm hover:text-ink">
+      <summary className="text-ink-soft hover:text-ink inline-flex min-h-9 cursor-pointer items-center gap-1.5 pr-1.5 text-sm">
         <ChevronRight
           aria-hidden={true}
-          className="transition-transform duration-150 ease-standard group-open:rotate-90"
+          className="ease-standard transition-transform duration-150 group-open:rotate-90"
           size={buttonIconSize}
           strokeWidth={iconStroke}
         />
         Umrechnungstabelle
       </summary>
       <ConversionTable />
-      <p className="mt-3 max-w-[22rem] text-pretty text-ink-soft text-sm">
+      <p className="text-ink-soft mt-3 max-w-[22rem] text-sm text-pretty">
         ≈ markiert einen Zwischenwert, den Punktlandung selbst errechnet.
       </p>
       <p className={`${proseClass} mt-3 text-sm`}>

@@ -28,7 +28,7 @@ export const HalbjahrDateRangeField = ({
   readonly today: string;
   readonly values: HalbjahrFormValues;
 }) => (
-  <div className="@container desk:col-start-1">
+  <div className="desk:col-start-1 @container">
     <button
       aria-expanded={values.dateRangeAdjusted}
       className={switchClass}
@@ -49,9 +49,9 @@ export const HalbjahrDateRangeField = ({
         : 'Zeitraum abweichend festlegen'}
     </button>
     {values.dateRangeAdjusted ? (
-      <fieldset className="mt-2 animate-eases-in">
+      <fieldset className="animate-eases-in mt-2">
         <legend className="sr-only">Abweichender Zeitraum</legend>
-        <div className="grid @[34rem]:grid-cols-2 grid-cols-1 gap-4">
+        <div className="grid grid-cols-1 gap-4 @[34rem]:grid-cols-2">
           <DateField
             label="Beginn"
             max={addDays(values.endsOn, -1)}

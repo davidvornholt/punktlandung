@@ -39,7 +39,7 @@ export const FachName = ({
   <>
     {row.fachName}
     {row.archived ? (
-      <span className="font-normal text-ink-soft text-sm"> (archiviert)</span>
+      <span className="text-ink-soft text-sm font-normal"> (archiviert)</span>
     ) : null}
   </>
 );
@@ -86,12 +86,12 @@ const FachRow = ({
   readonly termId: string;
 }) => (
   <tr
-    className={`${rowClass} transition-colors duration-150 ease-standard ${highlighted ? 'bg-sheet' : ''}`}
+    className={`${rowClass} ease-standard transition-colors duration-150 ${highlighted ? 'bg-sheet' : ''}`}
     data-highlight={highlighted ? '' : undefined}
     onPointerEnter={() => onHighlight(row.fachId)}
     onPointerLeave={() => onHighlight(null)}
   >
-    <th className={`${cellClass} text-left desk:text-lg`} scope="row">
+    <th className={`${cellClass} desk:text-lg text-left`} scope="row">
       <Link
         className={`inline-block py-1 font-bold decoration-[1.5px] underline-offset-[3px] hover:underline ${fachNameClass}`}
         onBlur={() => onHighlight(null)}
@@ -105,7 +105,7 @@ const FachRow = ({
     <td className={`${cellClass} ${countClass}`}>{row.anzahlNoten}</td>
     {isLanded(row) ? (
       <>
-        <td className={`${cellClass} whitespace-nowrap text-right`}>
+        <td className={`${cellClass} text-right whitespace-nowrap`}>
           <DecimalFigure
             text={noteParts(formatNote(row.schnitt, system)).figure}
           />
@@ -119,13 +119,13 @@ const FachRow = ({
             system={system}
           />
         </td>
-        <td className={`${cellClass} whitespace-nowrap text-right`}>
+        <td className={`${cellClass} text-right whitespace-nowrap`}>
           <NoteFigure text={row.anzeige} />
         </td>
       </>
     ) : (
       <td
-        className={`${cellClass} text-right text-ink-soft text-sm`}
+        className={`${cellClass} text-ink-soft text-right text-sm`}
         colSpan={3}
       >
         {/* A Fach can hold Noten that all carry no weight, for example in a Wertungsbereich whose share is 0. */}

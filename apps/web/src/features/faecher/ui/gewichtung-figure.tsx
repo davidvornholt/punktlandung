@@ -49,13 +49,13 @@ export const ArtGlyph = ({
       width={glyph.size}
     >
       <circle
-        className={`transition-[r] duration-300 ease-standard ${ring ? 'fill-none stroke-ink' : 'fill-ink'}`}
+        className={`ease-standard transition-[r] duration-300 ${ring ? 'stroke-ink fill-none' : 'fill-ink'}`}
         r={round(ring ? outer - glyph.ringStroke / 2 : outer)}
         strokeWidth={ring ? glyph.ringStroke : undefined}
       />
       {disc.shared ? (
         <path
-          className="fill-none stroke-[1.5] stroke-sheet"
+          className="stroke-sheet fill-none stroke-[1.5]"
           d={glyph.cuts
             .map(
               (cut) => `M0 0L${round(cut.x * outer)} ${round(cut.y * outer)}`,
@@ -83,18 +83,18 @@ export const VerhaeltnisBar = ({
     return (
       <div
         aria-hidden="true"
-        className="h-2.5 border-[1.5px] border-ink border-dashed"
+        className="border-ink h-2.5 border-[1.5px] border-dashed"
       />
     );
   }
   return (
     <div
       aria-hidden="true"
-      className="h-2.5 overflow-hidden border-[1.5px] border-ink bg-sheet"
+      className="border-ink bg-sheet h-2.5 overflow-hidden border-[1.5px]"
     >
       <svg aria-hidden="true" className="block size-full">
         <rect
-          className="fill-ink transition-[width] duration-300 ease-standard"
+          className="fill-ink ease-standard transition-[width] duration-300"
           height="100%"
           width={`${round((verhaeltnis.schriftlich / sum) * glyph.hundredths)}%`}
         />
@@ -108,14 +108,14 @@ const BarLabels = ({
 }: {
   readonly groups: ReadonlyArray<ArtGroup>;
 }) => (
-  <p className="mb-1.5 flex flex-wrap justify-between gap-x-3 text-ink-soft text-xs min-[20rem]:whitespace-nowrap">
+  <p className="text-ink-soft mb-1.5 flex flex-wrap justify-between gap-x-3 text-xs min-[20rem]:whitespace-nowrap">
     {groups.map((group) =>
       group.bereich === null ? (
         <span key="liste">Eine gemeinsame Liste</span>
       ) : (
         <span key={group.bereich}>
           {group.bereich === 'schriftlich' ? 'Schriftlich' : 'Mündlich'}{' '}
-          <span className="font-bold text-ink">
+          <span className="text-ink font-bold">
             {`${group.percent}\u00a0%`}
           </span>
         </span>
@@ -168,7 +168,7 @@ export const GewichtungFigure = ({
   return (
     <div
       aria-hidden="true"
-      className="grid @min-[36rem]:grid-cols-[14rem_minmax(0,1fr)] grid-cols-1 items-center gap-x-8 gap-y-3"
+      className="grid grid-cols-1 items-center gap-x-8 gap-y-3 @min-[36rem]:grid-cols-[14rem_minmax(0,1fr)]"
     >
       <div>
         <BarLabels groups={groups} />

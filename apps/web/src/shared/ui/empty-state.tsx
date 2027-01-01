@@ -17,8 +17,8 @@ export const EmptyState = ({
   readonly title: string;
 }) => (
   <div className={`${sheetClass} desk:p-8 p-5`}>
-    <h2 className="font-bold text-xl">{title}</h2>
-    <p className="mt-2 max-w-[60ch] text-ink-soft">{text}</p>
+    <h2 className="text-xl font-bold">{title}</h2>
+    <p className="text-ink-soft mt-2 max-w-[60ch]">{text}</p>
     {children === undefined ? null : <div className="mt-5">{children}</div>}
   </div>
 );

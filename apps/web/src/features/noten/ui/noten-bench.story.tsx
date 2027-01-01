@@ -154,12 +154,12 @@ const Harness = ({ setup }: { readonly setup: Setup }) => {
         today={setup.today}
       >
         {({ bench, readout, form }) => (
-          <div className="grid desk:grid-cols-[minmax(0,1fr)_30rem] desk:gap-x-12 gap-y-2">
+          <div className="desk:grid-cols-[minmax(0,1fr)_30rem] desk:gap-x-12 grid gap-y-2">
             <div className="min-w-0">
               {bench}
               {readout}
             </div>
-            <div className="min-w-0 desk:pt-2.5">{form}</div>
+            <div className="desk:pt-2.5 min-w-0">{form}</div>
           </div>
         )}
       </NotenBench>
@@ -173,7 +173,7 @@ const Harness = ({ setup }: { readonly setup: Setup }) => {
       >
         Wieder öffnen
       </button>
-      <output className="mt-2 block text-ink-soft text-xs" data-testid="log">
+      <output className="text-ink-soft mt-2 block text-xs" data-testid="log">
         {log}
       </output>
     </div>

@@ -1,4 +1,4 @@
-import type * as playwright from '@playwright/test';
+import type { Locator } from '@playwright/test';
 import { expect, test as it } from '@playwright/test';
 
 /** What the fixtures of the stories hold. */
@@ -16,7 +16,7 @@ const fixture = {
 
 const jahresvorschau = /Jahresvorschau/u;
 
-const rowOf = (table: playwright.Locator, fach: string) =>
+const rowOf = (table: Locator, fach: string) =>
   table.getByRole('row').filter({
     has: table.page().getByRole('rowheader', { name: fach }),
   });
@@ -224,10 +224,7 @@ const wcag = {
 } as const;
 
 /** WCAG's contrast between the fills of two elements, read as the browser draws them. */
-const contrastOf = async (
-  label: playwright.Locator,
-  ground: playwright.Locator,
-) =>
+const contrastOf = async (label: Locator, ground: Locator) =>
   label.evaluate(
     (text, { body, numbers }) => {
       const context = document.createElement('canvas').getContext('2d', {

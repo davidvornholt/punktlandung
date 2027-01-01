@@ -13,8 +13,8 @@ import { standardgewichtung } from '#/shared/noten/fach-gewichtung.ts';
 import { ShellFrame, type ShellSignOut } from '#/shared/ui/shell-frame.tsx';
 import type { Leistung } from '../services/noten-service.ts';
 import { PlainLeistungLink } from './noten-links.story-fixtures.tsx';
-import { NotenList } from './noten-list.tsx';
 import type { NotenListSearch } from './noten-list-model.ts';
+import { NotenList } from './noten-list.tsx';
 import type { NotenOperations } from './noten-operations.ts';
 
 const today = '2026-11-26';
@@ -169,7 +169,7 @@ const VollList = () => {
 
 /** Die Notenliste, wenn ein Fach voll ist und zwei andere fast leer sind. */
 export const Voll = () => (
-  <main className="mx-auto max-w-[75rem] p-4 desk:px-6">
+  <main className="desk:px-6 mx-auto max-w-[75rem] p-4">
     <VollList />
   </main>
 );

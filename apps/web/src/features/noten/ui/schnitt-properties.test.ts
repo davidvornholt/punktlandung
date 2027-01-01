@@ -41,7 +41,7 @@ const generator = (seed: number) => {
   let state = seed;
   return <T>(choices: ReadonlyArray<T>): T => {
     state = (state * 48_271) % 2_147_483_647;
-    return choices[state % choices.length] as T;
+    return choices[state % choices.length];
   };
 };
 

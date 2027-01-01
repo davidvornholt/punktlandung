@@ -1,6 +1,4 @@
-// Biome cannot follow `devices` through @playwright/test's re-export, so the
-// config imports it at run time like the browser-testing config factory does.
-const { defineConfig, devices } = await import('@playwright/test');
+import { defineConfig, devices } from '@playwright/test';
 
 // The browser suite owns 3160; the gallery takes its neighbour and fails if it is taken.
 const galleryPort = 3161;

@@ -7,15 +7,15 @@ import {
 import {
   HalbjahrAlreadyExists,
   HalbjahrExcludesNoten,
+  HalbjahrNotFound as SettingsHalbjahrNotFound,
   NotensystemImmutableWithNoten,
   SchoolYearImmutableWithNoten,
-  HalbjahrNotFound as SettingsHalbjahrNotFound,
 } from '#/features/halbjahre/errors/halbjahr-errors.ts';
 import {
   FachNotInSchoolYear,
+  HalbjahrNotFound as NotenHalbjahrNotFound,
   InvalidNotenwert,
   NoteNotFound,
-  HalbjahrNotFound as NotenHalbjahrNotFound,
   NoteOutsideHalbjahr,
 } from '#/features/noten/errors/noten-errors.ts';
 import { ZeugnisHalbjahrNotFound } from '#/features/zeugnis/errors/zeugnis-errors.ts';

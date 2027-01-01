@@ -3,8 +3,8 @@ import { leistungsartLabel } from '#/shared/noten/leistungsart-text.ts';
 import type { Artgewichtung, Leistungsart } from '#/shared/noten/notenwert.ts';
 import { hintClass, inputClass } from '#/shared/ui/form-classes.ts';
 import { Checkbox, Radio } from '#/shared/ui/form-controls.tsx';
-import { ArtGlyph } from './gewichtung-figure.tsx';
 import type { ArtDisc } from './gewichtung-figure-model.ts';
+import { ArtGlyph } from './gewichtung-figure.tsx';
 import type { GewichtungAction } from './gewichtung-model.ts';
 
 /**
@@ -34,7 +34,7 @@ const GewichtungInput = ({
   readonly art: Artgewichtung;
   readonly onAction: (action: GewichtungAction) => void;
 }) => (
-  <label className="flex items-center gap-2 text-ink-soft text-sm">
+  <label className="text-ink-soft flex items-center gap-2 text-sm">
     <span aria-hidden={true}>Gewicht ×</span>
     {/* The shared input class brings the margin that separates a field from its label above; here the label stands beside it. */}
     <span className="block w-20 [&>input]:mt-0">
@@ -161,7 +161,7 @@ export const GewichtungRow = ({
 }) => (
   <fieldset className="border-line-soft border-t py-3">
     <legend className="sr-only">{leistungsartLabel[kind]}</legend>
-    <div className="grid @min-[26rem]:grid-cols-[8.25rem_minmax(0,1fr)] grid-cols-1 gap-x-4 gap-y-2">
+    <div className="grid grid-cols-1 gap-x-4 gap-y-2 @min-[26rem]:grid-cols-[8.25rem_minmax(0,1fr)]">
       <p aria-hidden={true} className="flex items-center gap-2 font-bold">
         {disc === undefined ? null : <ArtGlyph disc={disc} />}
         {leistungsartLabel[kind]}

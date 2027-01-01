@@ -47,7 +47,7 @@ const Overview = () => {
   // While the Halbjahr is not known yet, the line keeps its height: nothing jumps when it arrives.
   const head = (lead: string = nbsp) => (
     <PageHeader headingRef={headRef} lead={lead} title="Übersicht">
-      <p className="-mt-2.5 desk:mt-0 text-ink-soft text-sm">
+      <p className="desk:mt-0 text-ink-soft -mt-2.5 text-sm">
         {formatLongDate(today)}
       </p>
     </PageHeader>
@@ -157,7 +157,7 @@ const Overview = () => {
         breakpoint is too narrow for two columns.
       */}
       <div className="desk:mt-15 mt-10 flex flex-wrap gap-x-18 gap-y-11">
-        <div className="min-w-0 max-w-[40rem] flex-[5_1_26rem]">
+        <div className="max-w-[40rem] min-w-0 flex-[5_1_26rem]">
           <AnstehendRail load={loadUpcoming} today={today} />
         </div>
         <div className="min-w-0 flex-[7_1_34rem]">

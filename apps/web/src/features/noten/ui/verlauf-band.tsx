@@ -68,13 +68,13 @@ const VerlaufGround = memo(
           </g>
         ))}
         <path
-          className="stroke-[1.5] stroke-ink"
+          className="stroke-ink stroke-[1.5]"
           d={`M0 ${layout.base}H${gridEnd}`}
         />
         {layout.marks.map((mark) => (
           <g key={mark.id}>
             <path
-              className="stroke-[1.5] stroke-ink"
+              className="stroke-ink stroke-[1.5]"
               d={`M${mark.x} ${layout.base}v${sizes.markTick}`}
             />
             {mark.label === null ? null : (
@@ -91,7 +91,7 @@ const VerlaufGround = memo(
         ))}
         <path className="stroke-ink opacity-50" d={layout.rug} />
         <path
-          className="fill-none stroke-[1.5] stroke-ink-soft"
+          className="stroke-ink-soft fill-none stroke-[1.5]"
           clipPath={`url(#${clipId}-all)`}
           d={layout.line}
           data-part="verlauf-trace"
@@ -127,7 +127,7 @@ const VerlaufSvg = ({
         <rect height={layout.base - layout.top} width={hand.x} y={layout.top} />
       </clipPath>
       <path
-        className="fill-none stroke-[2.25] stroke-ink"
+        className="stroke-ink fill-none stroke-[2.25]"
         clipPath={`url(#${clipId}-past)`}
         d={layout.line}
         strokeLinecap="round"
@@ -140,7 +140,7 @@ const VerlaufSvg = ({
           strokeDasharray="2 3"
         />
         <circle
-          className="fill-note stroke-[1.5] stroke-edge"
+          className="fill-note stroke-edge stroke-[1.5]"
           cy={hand.y}
           r={sizes.knob}
         />
@@ -192,7 +192,7 @@ export const VerlaufBand = ({
   return (
     <div
       // Dragging must not select the labels of the figure. On a phone the band runs from edge to edge, so the focus ring is drawn inside it.
-      className="relative -mx-4 desk:mx-0 cursor-ew-resize touch-pan-y select-none has-focus-visible:outline-[2.5px] has-focus-visible:outline-focus desk:has-focus-visible:outline-offset-[3px] has-focus-visible:outline-offset-[-2.5px]"
+      className="desk:mx-0 has-focus-visible:outline-focus desk:has-focus-visible:outline-offset-[3px] relative -mx-4 cursor-ew-resize touch-pan-y select-none has-focus-visible:outline-[2.5px] has-focus-visible:outline-offset-[-2.5px]"
       {...scrubbing}
       ref={hostRef}
     >

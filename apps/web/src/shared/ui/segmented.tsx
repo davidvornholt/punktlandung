@@ -54,13 +54,13 @@ export const Segmented = <Value extends string>({
   readonly wraps?: boolean;
 }) => (
   <fieldset className={`min-w-0 ${className ?? ''}`}>
-    <legend className={showLegend ? 'mb-1.5 text-ink-soft text-sm' : 'sr-only'}>
+    <legend className={showLegend ? 'text-ink-soft mb-1.5 text-sm' : 'sr-only'}>
       {legend}
     </legend>
     {/* The keyboard focus is drawn around the whole control: a ring around one segment would be cut off by the box that scrolls them, and the arrow keys move the choice along with the focus anyway. */}
     <div className={wraps ? '@container' : undefined}>
       <div
-        className={`flex max-w-full overflow-x-auto border-[1.5px] border-ink bg-sheet has-focus-visible:outline-[2.5px] has-focus-visible:outline-focus has-focus-visible:outline-offset-2 ${wraps ? wrapsBox : ''}`}
+        className={`border-ink bg-sheet has-focus-visible:outline-focus flex max-w-full overflow-x-auto border-[1.5px] has-focus-visible:outline-[2.5px] has-focus-visible:outline-offset-2 ${wraps ? wrapsBox : ''}`}
       >
         {options.map((option, index) => (
           <label

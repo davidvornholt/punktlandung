@@ -27,6 +27,7 @@ const port = parsePort(Bun.env.PORT);
 // Exit 139, den die systemd-Unit des Slots als Fehlschlag wertet. Die Handler
 // stehen deshalb vor dem Laden des SSR-Bundles und bleiben bestehen, damit
 // weder ein Stopp beim Start noch ein zweites Signal das Abarbeiten abbricht.
+// eslint-disable-next-line prefer-const -- `stop` can read it before it is set.
 let server: Bun.Server<undefined> | undefined;
 let stopping = false;
 const stop = async () => {
@@ -39,8 +40,8 @@ const stop = async () => {
   }
   process.exit(0);
 };
-process.on('SIGTERM', stop);
-process.on('SIGINT', stop);
+process.on('SIGTERM', () => void stop());
+process.on('SIGINT', () => void stop());
 
 const { default: startServer } = (await import(
   serverEntryUrl.href

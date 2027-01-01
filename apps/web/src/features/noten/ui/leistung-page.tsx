@@ -64,6 +64,7 @@ export const LeistungPage = (props: LeistungPageProps) => {
   const ownId = leistung.id;
   // The disc of the Leistung itself leads nowhere: this is its page.
   const linkDisc = useMemo<DiscWrap>(
+    // eslint-disable-next-line react/no-unstable-nested-components -- The ruler calls this function; it is not a component.
     () => (point, body) =>
       point.id === ownId ? (
         body
@@ -105,14 +106,14 @@ export const LeistungPage = (props: LeistungPageProps) => {
             <div className="-mx-4 min-[35rem]:mx-0">{bench}</div>
             {readout ?? (
               <p
-                className="mt-2.5 max-w-[70ch] text-[0.90625rem] text-ink-soft leading-normal"
+                className="text-ink-soft mt-2.5 max-w-[70ch] text-[0.90625rem] leading-normal"
                 data-leistung-standing=""
               >
                 {figures.sentence}
               </p>
             )}
             {page.chooser === null ? (
-              <div className="desk:mt-9 mt-6 grid desk:grid-cols-[5fr_6fr] desk:gap-x-[4.5rem] gap-y-[1.875rem]">
+              <div className="desk:mt-9 desk:grid-cols-[5fr_6fr] desk:gap-x-[4.5rem] mt-6 grid gap-y-[1.875rem]">
                 <div className="min-w-0">
                   {form}
                   {/* What the form covers stays in the page, so the button that opened it is still there to return to. */}

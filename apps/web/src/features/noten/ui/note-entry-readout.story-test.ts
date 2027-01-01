@@ -1,10 +1,10 @@
-import type * as playwright from '@playwright/test';
+import type { Locator } from '@playwright/test';
 import { expect, test as it } from '@playwright/test';
 
 const sentence = /Danach steht Kunst bei/u;
 const phone = { width: 320, height: 640 };
 
-const enterNote = async (component: playwright.Locator) => {
+const enterNote = async (component: Locator) => {
   await component.locator('[data-add-note="kunst"]').click();
   await component.getByRole('button', { name: 'Ein Notenpunkt mehr' }).click();
   return {
